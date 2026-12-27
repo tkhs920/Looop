@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Looop" />
   <meta name="theme-color" content="#6366f1" />
@@ -34,11 +35,13 @@
       --nav-bg: rgba(15,23,42,0.96);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
     body {
       background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
-      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+      padding-bottom: calc(78px + env(safe-area-inset-bottom));
       transition: background 0.2s, color 0.2s;
+      overflow-x: hidden;
     }
 
     #auth-screen {
@@ -74,7 +77,7 @@
       position: sticky; top: 0; z-index: 30;
       background: var(--header-bg); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      padding: calc(10px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
       display: flex; justify-content: space-between; align-items: center;
     }
     .logo {
@@ -82,9 +85,9 @@
       background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .head-actions { display: flex; align-items: center; gap: 8px; }
-    .icon-btn { position: relative; background: none; border: none; font-size: 20px; cursor: pointer; padding: 4px; color: var(--text); }
+    .icon-btn { position: relative; background: none; border: none; font-size: 20px; cursor: pointer; padding: 6px; color: var(--text); min-width: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
     .dot-badge {
-      position: absolute; top: 2px; right: 1px; width: 9px; height: 9px;
+      position: absolute; top: 4px; right: 4px; width: 9px; height: 9px;
       border-radius: 50%; background: var(--danger); border: 2px solid var(--card); display: none;
     }
     .online-pill {
@@ -92,7 +95,7 @@
       padding: 3px 8px; border-radius: 999px;
     }
 
-    .container { max-width: 500px; margin: 0 auto; padding: 10px 12px; }
+    .container { max-width: 540px; margin: 0 auto; padding: 10px 12px; width: 100%; }
     .page { display: none; }
     .page.active { display: block; animation: fadeIn 0.18s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
@@ -111,13 +114,14 @@
     .file-btn {
       display: inline-flex; align-items: center; gap: 6px;
       background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe;
-      border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .file-btn input[type="file"] { display: none; }
 
     .stories-wrap {
       display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 12px;
       border-bottom: 1px solid var(--border); margin-bottom: 12px; scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
     .stories-wrap::-webkit-scrollbar { display: none; }
     .story-item { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; cursor: pointer; width: 64px; }
@@ -134,11 +138,11 @@
       background: var(--grad); color: #fff; border-radius: 18px; padding: 12px 15px;
       margin-bottom: 10px; box-shadow: 0 8px 20px rgba(124,58,237,0.18);
     }
-    .tags { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
+    .tags { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     .tags::-webkit-scrollbar { display: none; }
     .tag-btn {
       flex-shrink: 0; border: 1px solid var(--border); background: var(--card); color: var(--sub);
-      border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border-radius: 999px; padding: 6px 13px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .tag-btn.active { background: var(--text); color: var(--card); border-color: var(--text); }
 
@@ -154,7 +158,7 @@
     .ptag { font-size: 11px; color: #7c3aed; font-weight: 700; background: #f3e8ff; padding: 3px 9px; border-radius: 999px; }
 
     .post-media { position: relative; background: var(--soft); }
-    .post-img { width: 100%; max-height: 440px; object-fit: cover; display: block; }
+    .post-img { width: 100%; max-height: 460px; object-fit: cover; display: block; }
     .heart-pop {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
       font-size: 76px; opacity: 0; pointer-events: none; transition: 0.3s ease;
@@ -164,19 +168,19 @@
     .post-body { padding: 8px 12px 12px; }
     .action-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
     .action-left { display: flex; gap: 10px; align-items: center; }
-    .ico-act { background: none; border: none; font-size: 19px; cursor: pointer; display: flex; align-items: center; gap: 4px; color: var(--text); }
+    .ico-act { background: none; border: none; font-size: 19px; cursor: pointer; display: flex; align-items: center; gap: 4px; color: var(--text); padding: 4px; }
     .ico-act span { font-size: 12px; font-weight: 700; }
     .ico-act.liked { color: var(--danger); }
-    .post-text { font-size: 13.5px; line-height: 1.5; margin-bottom: 6px; }
+    .post-text { font-size: 13.5px; line-height: 1.5; margin-bottom: 6px; word-break: break-word; }
     .comment-list { border-top: 1px solid var(--border); padding-top: 6px; margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
-    .c-row { font-size: 12px; display: flex; justify-content: space-between; gap: 8px; }
+    .c-row { font-size: 12px; display: flex; justify-content: space-between; gap: 8px; word-break: break-word; }
     .c-form { display: flex; gap: 6px; margin-top: 8px; }
-    .c-form input { flex: 1; border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 13px; outline: none; background: var(--soft); color: var(--text); }
-    .c-form button { border: none; background: none; color: var(--accent); font-weight: 800; font-size: 12px; cursor: pointer; padding: 0 4px; }
+    .c-form input { flex: 1; border: 1px solid var(--border); border-radius: 999px; padding: 8px 12px; font-size: 16px; outline: none; background: var(--soft); color: var(--text); }
+    .c-form button { border: none; background: none; color: var(--accent); font-weight: 800; font-size: 13px; cursor: pointer; padding: 0 6px; }
 
     .search-input {
       width: 100%; border: 1px solid var(--border); border-radius: 14px;
-      padding: 10px 14px; font-size: 14px; background: var(--card); color: var(--text); margin-bottom: 12px; outline: none;
+      padding: 10px 14px; font-size: 16px; background: var(--card); color: var(--text); margin-bottom: 12px; outline: none;
     }
     .user-card {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
@@ -201,17 +205,18 @@
       display: flex; align-items: center; gap: 10px; background: var(--card);
       border: 1px solid var(--border); border-radius: 16px; padding: 11px 13px; margin-bottom: 8px; cursor: pointer;
     }
-    .chat-box { display: flex; flex-direction: column; gap: 8px; min-height: 52vh; max-height: 60vh; overflow-y: auto; padding: 8px 2px; }
-    .bubble { max-width: 78%; padding: 9px 13px; border-radius: 18px; font-size: 13px; line-height: 1.4; }
+    .chat-box { display: flex; flex-direction: column; gap: 8px; min-height: 48vh; max-height: 58vh; overflow-y: auto; padding: 8px 2px; -webkit-overflow-scrolling: touch; }
+    .bubble { max-width: 78%; padding: 9px 13px; border-radius: 18px; font-size: 14px; line-height: 1.4; word-break: break-word; }
     .bubble.me { align-self: flex-end; background: var(--grad); color: #fff; border-bottom-right-radius: 4px; }
     .bubble.other { align-self: flex-start; background: var(--soft); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
     .chat-form { display: flex; gap: 6px; margin-top: 8px; }
-    .chat-form input { flex: 1; border: 1px solid var(--border); border-radius: 999px; padding: 10px 14px; font-size: 14px; outline: none; background: var(--card); color: var(--text); }
+    .chat-form input { flex: 1; border: 1px solid var(--border); border-radius: 999px; padding: 10px 14px; font-size: 16px; outline: none; background: var(--card); color: var(--text); }
 
-    .btn-pri { border: none; background: var(--grad); color: #fff; border-radius: 999px; padding: 8px 15px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .btn-sub { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .btn-danger { border: 1px solid #fecaca; background: #fef2f2; color: var(--danger); border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .btn-del { border: none; background: var(--danger); color: #fff; border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-pri { border: none; background: var(--grad); color: #fff; border-radius: 999px; padding: 9px 16px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-sub { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 999px; padding: 9px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-danger { border: 1px solid #fecaca; background: #fef2f2; color: var(--danger); border-radius: 999px; padding: 9px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-del { border: none; background: var(--danger); color: #fff; border-radius: 999px; padding: 9px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-call { border: none; background: #10b981; color: #fff; border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .safe-note { font-size: 11px; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px 11px; margin-bottom: 10px; line-height: 1.45; }
     .empty-state {
       text-align: center; padding: 40px 18px; background: var(--card);
@@ -228,11 +233,11 @@
       display: flex; justify-content: space-around; align-items: center;
       padding: 7px 0 calc(9px + env(safe-area-inset-bottom));
     }
-    .nav-btn { background: none; border: none; color: var(--sub); font-size: 10px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .nav-btn { background: none; border: none; color: var(--sub); font-size: 10px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 52px; }
     .nav-btn .ico { font-size: 21px; }
     .nav-btn.active { color: var(--accent); }
     .nav-plus {
-      background: var(--grad); color: #fff; border: none; width: 44px; height: 44px;
+      background: var(--grad); color: #fff; border: none; width: 46px; height: 46px;
       border-radius: 15px; font-size: 24px; font-weight: 700; cursor: pointer;
       box-shadow: 0 6px 16px rgba(99,102,241,0.32);
     }
@@ -241,7 +246,7 @@
     .modal-card { width: min(440px, 100%); background: var(--card); color: var(--text); border-radius: 22px; padding: 18px; max-height: 88vh; overflow-y: auto; border: 1px solid var(--border); }
     .field { margin-bottom: 11px; }
     .field label { display: block; font-size: 12px; font-weight: 700; color: var(--sub); margin-bottom: 4px; }
-    .field input, .field textarea, .field select { width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; font-size: 16px; outline: none; background: var(--soft); color: var(--text); }
+    .field input, .field textarea, .field select { width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 16px; outline: none; background: var(--soft); color: var(--text); }
     .icon-pick { display: flex; gap: 6px; flex-wrap: wrap; }
     .ic-opt { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--border); background: var(--soft); font-size: 18px; cursor: pointer; }
     .ic-opt.active { border-color: var(--accent); background: #eef2ff; }
@@ -257,6 +262,27 @@
     .sv-fill { height: 100%; width: 100%; background: #fff; }
     .sv-content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
     .sv-content img { max-width: 100%; max-height: 62vh; border-radius: 16px; }
+
+    #call-overlay {
+      position: fixed; inset: 0; z-index: 600;
+      background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 100%);
+      color: #fff; display: none; flex-direction: column;
+      align-items: center; justify-content: space-between;
+      padding: calc(48px + env(safe-area-inset-top)) 20px calc(48px + env(safe-area-inset-bottom));
+    }
+    .call-pulse {
+      width: 104px; height: 104px; border-radius: 50%;
+      background: rgba(99,102,241,0.28); display: flex; align-items: center; justify-content: center;
+      font-size: 46px; box-shadow: 0 0 0 18px rgba(99,102,241,0.12);
+    }
+    .call-actions { display: flex; gap: 18px; align-items: center; }
+    .call-btn {
+      width: 62px; height: 62px; border-radius: 50%; border: none; font-size: 26px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; color: #fff;
+    }
+    .call-btn.mute { background: rgba(255,255,255,0.18); }
+    .call-btn.end { background: #ef4444; }
+    .call-btn.ans { background: #10b981; }
   </style>
 </head>
 <body>
@@ -339,16 +365,19 @@
 
     <section id="page-dm" class="page">
       <div id="dm-list-view">
-        <h2 style="font-size:17px;margin-bottom:8px;">💬 DM（トーク）</h2>
+        <h2 style="font-size:17px;margin-bottom:8px;">💬 DM（トーク・通話）</h2>
         <div class="safe-note">⚠️ 本名・学校名・住所・電話番号・LINEなどの連絡先は送らないでね（自動ブロック対象）。</div>
         <div id="dm-threads"></div>
       </div>
       <div id="dm-chat-view" style="display:none;">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-          <button class="btn-sub" onclick="closeChat()">← 戻る</button>
-          <strong id="chat-partner-name">相手</strong>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="btn-sub" onclick="closeChat()">← 戻る</button>
+            <strong id="chat-partner-name">相手</strong>
+          </div>
+          <button class="btn-call" onclick="startCall(activeChatUid)">📞 通話</button>
         </div>
-        <div class="safe-note">⚠️ 個人情報は書かずに楽しく話そう。</div>
+        <div class="safe-note">⚠️ 個人情報は書かずに楽しく話そう。通話中もマイクの許可が必要です。</div>
         <div class="chat-box" id="chat-box"></div>
         <form class="chat-form" onsubmit="sendDM(event)">
           <input id="dm-input" type="text" placeholder="メッセージを入力…" />
@@ -444,11 +473,27 @@
       <div class="sv-bar"><div class="sv-fill"></div></div>
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <strong id="sv-user">ユーザー</strong>
-        <button class="btn-sub" style="background:rgba(255,255,255,0.2);color:#fff;border:none;" onclick="closeStory()">✕</button>
+        <div style="display:flex;gap:6px;">
+          <button id="sv-del-btn" class="btn-del" style="display:none;padding:6px 12px;" onclick="deleteCurrentStory(event)">🗑️ 削除</button>
+          <button class="btn-sub" style="background:rgba(255,255,255,0.2);color:#fff;border:none;" onclick="closeStory()">✕</button>
+        </div>
       </div>
     </div>
     <div class="sv-content" id="sv-body"></div>
     <div style="text-align:center;font-size:11px;opacity:0.7;">タップして閉じる</div>
+  </div>
+
+  <div id="call-overlay">
+    <div style="text-align:center;">
+      <div id="call-status" style="font-size:13px;opacity:0.8;margin-bottom:6px;">発信中…</div>
+      <h2 id="call-partner" style="font-size:24px;font-weight:900;">ユーザー</h2>
+    </div>
+    <div class="call-pulse" id="call-avatar">📞</div>
+    <div class="call-actions" id="call-actions">
+      <button class="call-btn mute" id="mute-btn" onclick="toggleMute()">🎤</button>
+      <button class="call-btn end" onclick="hangupCall()">📵</button>
+    </div>
+    <audio id="remote-audio" autoplay playsinline></audio>
   </div>
 
   <script>
@@ -546,7 +591,7 @@
     let currentUid = localStorage.getItem('looop_online_uid') || '';
     let createdAccountId = localStorage.getItem('looop_online_created') || '';
     let authMode = 'signup', auIcon = ICONS[0], edIcon = ICONS[0];
-    let currentTag = 'すべて', viewingUid = '', profTab = 'posts', activeChatUid = null, editingPostId = null;
+    let currentTag = 'すべて', viewingUid = '', profTab = 'posts', activeChatUid = null, editingPostId = null, currentStoryId = null;
 
     const getUser = id => users.find(u => u.id === id);
     const getMe = () => getUser(currentUid);
@@ -580,6 +625,7 @@
         if (document.getElementById('page-discover').classList.contains('active')) renderDiscover();
         if (document.getElementById('page-profile').classList.contains('active')) renderProfile();
         if (document.getElementById('page-dm').classList.contains('active') && !activeChatUid) renderDMThreads();
+        setupCallChannel();
       }
     }
 
@@ -702,12 +748,25 @@
     }
     function openStory(id) {
       const s = stories.find(x => x.id === id); if (!s) return;
+      currentStoryId = id;
       const u = getUser(s.uid);
       document.getElementById('sv-user').textContent = u ? u.name : 'ストーリー';
+      document.getElementById('sv-del-btn').style.display = (s.uid === currentUid) ? 'inline-block' : 'none';
       document.getElementById('sv-body').innerHTML = `${s.img ? `<img src="${s.img}" />` : ''}<div style="font-size:18px;font-weight:700;">${esc(s.text)}</div>`;
       document.getElementById('story-viewer').style.display = 'flex';
     }
-    function closeStory() { document.getElementById('story-viewer').style.display = 'none'; }
+    function closeStory() {
+      currentStoryId = null;
+      document.getElementById('story-viewer').style.display = 'none';
+    }
+    async function deleteCurrentStory(e) {
+      e.stopPropagation();
+      if (!currentStoryId) return;
+      if (!confirm('このストーリーを削除しますか？')) return;
+      await sb.from('stories').delete().eq('id', currentStoryId);
+      closeStory();
+      await loadAll();
+    }
 
     async function toggleFollow(uid) {
       const isF = myFollowIds().includes(uid);
@@ -764,10 +823,11 @@
           <div class="avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
           <div style="flex:1;min-width:0;">
             <div class="uname">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div>
-            <div class="sub">タップして会話をはじめる</div>
+            <div class="sub">タップしてトーク・通話</div>
           </div>
+          <button class="btn-call" onclick="event.stopPropagation();startCall('${u.id}')">📞</button>
         </div>`
-      ).join('') : `<div class="empty-state"><div class="emoji">💬</div><h3>まだ他のユーザーがいません</h3><p>友達が登録すると、ここでリアルタイムDMができます！</p></div>`;
+      ).join('') : `<div class="empty-state"><div class="emoji">💬</div><h3>まだ他のユーザーがいません</h3><p>友達が登録すると、ここでリアルタイムDM・通話ができます！</p></div>`;
     }
 
     function renderDiscover() {
@@ -814,7 +874,7 @@
         <div style="font-size:13px;color:var(--sub);margin-bottom:12px;">${esc(u.bio)}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           ${isMe ? `<button class="btn-sub" onclick="openEditProfile()">編集・デザイン</button><button class="btn-danger" onclick="logout()">ログアウト</button><button class="btn-del" onclick="deleteAccount()">アカウント削除</button>`
-          : `<button class="${isF ? 'btn-sub' : 'btn-pri'}" onclick="toggleFollow('${u.id}')">${isF ? 'フォロー中' : 'フォローする'}</button><button class="btn-pri" onclick="openDM('${u.id}')">💬 DM</button>`}
+          : `<button class="${isF ? 'btn-sub' : 'btn-pri'}" onclick="toggleFollow('${u.id}')">${isF ? 'フォロー中' : 'フォローする'}</button><button class="btn-pri" onclick="openDM('${u.id}')">💬 DM</button><button class="btn-call" onclick="startCall('${u.id}')">📞 通話</button>`}
         </div>`;
 
       document.getElementById('prof-tabs').innerHTML = `
@@ -973,6 +1033,116 @@
         closeModals(); await loadAll(); switchTab('home');
       };
       if (file) compressImage(file, 720, push); else push('');
+    }
+
+    // ===== 音声通話（WebRTC + Supabase Realtime） =====
+    let callChannel = null, pc = null, localStream = null, callTargetUid = null, isMuted = false, pendingOffer = null;
+    const rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+    function setupCallChannel() {
+      if (callChannel || !currentUid) return;
+      callChannel = sb.channel('looop_calls', { config: { broadcast: { self: false } } });
+      callChannel.on('broadcast', { event: 'signal' }, async ({ payload }) => {
+        if (!payload || payload.to !== currentUid) return;
+        const fromUser = getUser(payload.from);
+        if (payload.type === 'offer') {
+          if (pc) { callChannel.send({ type: 'broadcast', event: 'signal', payload: { to: payload.from, from: currentUid, type: 'busy' } }); return; }
+          callTargetUid = payload.from;
+          pendingOffer = payload.sdp;
+          showCallOverlay(fromUser ? fromUser.name : '相手', '着信中…', true);
+        } else if (payload.type === 'answer' && pc) {
+          await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+          document.getElementById('call-status').textContent = '通話中';
+        } else if (payload.type === 'candidate' && pc && payload.candidate) {
+          try { await pc.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch (e) {}
+        } else if (payload.type === 'hangup') {
+          endCallUI();
+        } else if (payload.type === 'busy') {
+          alert('相手はただいま別の通話中です');
+          endCallUI();
+        }
+      }).subscribe();
+    }
+
+    function showCallOverlay(name, status, isIncoming) {
+      document.getElementById('call-partner').textContent = name;
+      document.getElementById('call-status').textContent = status;
+      const act = document.getElementById('call-actions');
+      if (isIncoming) {
+        act.innerHTML = `<button class="call-btn ans" onclick="acceptCall()">📞</button><button class="call-btn end" onclick="hangupCall()">📵</button>`;
+      } else {
+        act.innerHTML = `<button class="call-btn mute" id="mute-btn" onclick="toggleMute()">${isMuted ? '🔇' : '🎤'}</button><button class="call-btn end" onclick="hangupCall()">📵</button>`;
+      }
+      document.getElementById('call-overlay').style.display = 'flex';
+    }
+
+    async function createPC(targetUid) {
+      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      pc = new RTCPeerConnection(rtcConfig);
+      localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+      pc.ontrack = e => { document.getElementById('remote-audio').srcObject = e.streams[0]; };
+      pc.onicecandidate = e => {
+        if (e.candidate && callChannel) {
+          callChannel.send({ type: 'broadcast', event: 'signal', payload: { to: targetUid, from: currentUid, type: 'candidate', candidate: e.candidate } });
+        }
+      };
+    }
+
+    async function startCall(targetUid) {
+      if (!targetUid) return;
+      const u = getUser(targetUid);
+      callTargetUid = targetUid;
+      try {
+        await createPC(targetUid);
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        callChannel.send({ type: 'broadcast', event: 'signal', payload: { to: targetUid, from: currentUid, type: 'offer', sdp: offer } });
+        showCallOverlay(u ? u.name : '相手', '発信中…', false);
+      } catch (err) {
+        alert('マイクを使用できませんでした。ブラウザの設定でマイクを許可してください。');
+        endCallUI();
+      }
+    }
+
+    async function acceptCall() {
+      if (!callTargetUid || !pendingOffer) return;
+      const u = getUser(callTargetUid);
+      try {
+        await createPC(callTargetUid);
+        await pc.setRemoteDescription(new RTCSessionDescription(pendingOffer));
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        callChannel.send({ type: 'broadcast', event: 'signal', payload: { to: callTargetUid, from: currentUid, type: 'answer', sdp: answer } });
+        pendingOffer = null;
+        showCallOverlay(u ? u.name : '相手', '通話中', false);
+      } catch (err) {
+        alert('マイクを使用できませんでした。');
+        hangupCall();
+      }
+    }
+
+    function toggleMute() {
+      if (!localStream) return;
+      isMuted = !isMuted;
+      localStream.getAudioTracks().forEach(t => t.enabled = !isMuted);
+      const btn = document.getElementById('mute-btn');
+      if (btn) btn.textContent = isMuted ? '🔇' : '🎤';
+    }
+
+    function hangupCall() {
+      if (callTargetUid && callChannel) {
+        callChannel.send({ type: 'broadcast', event: 'signal', payload: { to: callTargetUid, from: currentUid, type: 'hangup' } });
+      }
+      endCallUI();
+    }
+
+    function endCallUI() {
+      if (pc) { pc.close(); pc = null; }
+      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+      callTargetUid = null; pendingOffer = null; isMuted = false;
+      document.getElementById('call-overlay').style.display = 'none';
+      const aud = document.getElementById('remote-audio');
+      if (aud) aud.srcObject = null;
     }
 
     setInterval(() => {
