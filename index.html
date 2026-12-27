@@ -828,8 +828,8 @@
 
     async function openDM(uid) {
       const u = getUser(uid); if (!u) return;
-      activeChatUid = uid;
       switchTab('dm');
+      activeChatUid = uid;
       document.getElementById('dm-list-view').style.display = 'none';
       document.getElementById('dm-chat-view').style.display = 'block';
       document.getElementById('chat-partner-name').textContent = `${u.name} (${u.age}歳)`;
