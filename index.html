@@ -801,8 +801,12 @@
     async function renderChat() {
       if (!activeChatUid) return;
       const room = dmKey(currentUid, activeChatUid);
-      const { data } = await sb.from('dms').select('*').eq('room', room).order('created_at', { ascending: true });
+      const { data, error } = await sb.from('dms').select('*').eq('room', room).order('created_at', { ascending: true });
       const box = document.getElementById('chat-box');
+      if (error) {
+        box.innerHTML = `<div class="sub" style="text-align:center;margin-top:24px;color:var(--danger);">読み込みエラー：${esc(error.message)}</div>`;
+        return;
+      }
       box.innerHTML = (data && data.length)
         ? data.map(m => `<div class="bubble ${m.from_uid === currentUid ? 'me' : 'other'}">${esc(m.text)}</div>`).join('')
         : '<div class="sub" style="text-align:center;margin-top:24px;">あいさつを送ってみよう！</div>';
@@ -813,7 +817,11 @@
       const inp = document.getElementById('dm-input');
       const txt = inp.value.trim(); if (!txt || !activeChatUid) return;
       if (isUnsafeText(txt)) { alert('🛡️ 危険な言葉や個人情報が含まれているため送信をブロックしました。'); return; }
-      await sb.from('dms').insert({ room: dmKey(currentUid, activeChatUid), from_uid: currentUid, text: txt });
+      const { error } = await sb.from('dms').insert({ room: dmKey(currentUid, activeChatUid), from_uid: currentUid, text: txt });
+      if (error) {
+        alert('DM送信に失敗しました：' + error.message);
+        return;
+      }
       inp.value = ''; await renderChat();
     }
     function renderDMThreads() {
@@ -859,15 +867,17 @@
       const savedIds = mySaveIds();
       const savedPosts = posts.filter(p => savedIds.includes(p.id));
       const fCount = follows.filter(f => f.follower_id === u.id).length;
+      const followerCount = follows.filter(f => f.target_id === u.id).length;
 
       document.getElementById('profile-card').innerHTML = `
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
           <div class="avatar lg" style="background:${u.color}">${renderIconInner(u.icon)}</div>
           <div style="flex:1;">
             <div style="font-size:19px;font-weight:900;display:flex;align-items:center;gap:6px;">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div>
-            <div style="display:flex;gap:16px;margin-top:6px;font-size:12px;">
+            <div style="display:flex;gap:14px;margin-top:6px;font-size:12px;">
               <span><strong>${myPosts.length}</strong> 投稿</span>
-              <span><strong>${fCount}</strong> フォロー</span>
+              <span><strong>${followerCount}</strong> フォロワー</span>
+              <span><strong>${fCount}</strong> フォロー中</span>
             </div>
           </div>
         </div>
