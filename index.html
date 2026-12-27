@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Looop - 今日の1コマ SNS</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --card: #ffffff;
+      --text: #111827;
+      --sub: #6b7280;
+      --border: #e5e7eb;
+      --grad: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+      --accent: #6366f1;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+    }
+
+    #auth-screen {
+      position: fixed; inset: 0; z-index: 400;
+      background: radial-gradient(circle at top left, #e0e7ff, #fae8ff 45%, #fafafa 100%);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; overflow-y: auto;
+    }
+    .auth-card {
+      width: min(390px, 100%); background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(14px); border: 1px solid #fff;
+      border-radius: 26px; padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(99,102,241,0.16);
+    }
+    .auth-logo {
+      font-size: 38px; font-weight: 900; text-align: center; letter-spacing: -1px;
+      background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .auth-sub { font-size: 12px; color: var(--sub); text-align: center; margin: 4px 0 14px; font-weight: 600; }
+    .auth-tabs { display: flex; background: #f3f4f6; padding: 4px; border-radius: 14px; margin-bottom: 12px; }
+    .auth-tab {
+      flex: 1; padding: 8px; border-radius: 10px; border: none; background: transparent;
+      font-weight: 700; font-size: 13px; color: var(--sub); cursor: pointer;
+    }
+    .auth-tab.active { background: #fff; color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .rule-box {
+      font-size: 11px; color: #4338ca; background: #eef2ff; border: 1px solid #c7d2fe;
+      border-radius: 12px; padding: 8px 11px; margin-bottom: 12px; line-height: 1.5;
+    }
+    .auth-err { color: var(--danger); font-size: 12px; font-weight: 700; min-height: 18px; margin-bottom: 6px; }
+
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .logo {
+      font-size: 24px; font-weight: 900; letter-spacing: -0.5px; cursor: pointer;
+      background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .head-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-btn { position: relative; background: none; border: none; font-size: 21px; cursor: pointer; padding: 4px; }
+    .dot-badge {
+      position: absolute; top: 2px; right: 1px; width: 9px; height: 9px;
+      border-radius: 50%; background: var(--danger); border: 2px solid #fff; display: none;
+    }
+    .online-pill {
+      font-size: 10px; font-weight: 800; color: #15803d; background: #dcfce7;
+      padding: 3px 8px; border-radius: 999px;
+    }
+
+    .container { max-width: 500px; margin: 0 auto; padding: 10px 12px; }
+    .page { display: none; }
+    .page.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 17px; color: #fff; flex-shrink: 0; overflow: hidden;
+    }
+    .avatar.lg { width: 78px; height: 78px; font-size: 38px; }
+    .avatar img, .story-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .icon-preview-row {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+      background: #f9fafb; border: 1px solid var(--border); border-radius: 14px; padding: 10px;
+    }
+    .file-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe;
+      border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .file-btn input[type="file"] { display: none; }
+
+    .stories-wrap {
+      display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 12px;
+      border-bottom: 1px solid var(--border); margin-bottom: 12px; scrollbar-width: none;
+    }
+    .stories-wrap::-webkit-scrollbar { display: none; }
+    .story-item { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; cursor: pointer; width: 64px; }
+    .story-ring {
+      width: 60px; height: 60px; border-radius: 50%; padding: 3px; background: var(--grad);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .story-ring.add { background: #e5e7eb; }
+    .story-inner { width: 100%; height: 100%; border-radius: 50%; background: #fff; padding: 2px; display: flex; align-items: center; justify-content: center; }
+    .story-avatar { width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #fff; overflow: hidden; }
+    .story-name { font-size: 11px; color: var(--text); font-weight: 600; max-width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .daily-card {
+      background: var(--grad); color: #fff; border-radius: 18px; padding: 12px 15px;
+      margin-bottom: 10px; box-shadow: 0 8px 20px rgba(124,58,237,0.18);
+    }
+    .tags { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
+    .tags::-webkit-scrollbar { display: none; }
+    .tag-btn {
+      flex-shrink: 0; border: 1px solid var(--border); background: #fff; color: var(--sub);
+      border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .tag-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      margin-bottom: 14px; overflow: hidden;
+    }
+    .post-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; }
+    .user-row { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .uname { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+    .age-badge { font-size: 10px; font-weight: 700; color: #4f46e5; background: #eef2ff; padding: 2px 7px; border-radius: 999px; }
+    .sub { font-size: 11px; color: var(--sub); }
+    .ptag { font-size: 11px; color: #7c3aed; font-weight: 700; background: #f3e8ff; padding: 3px 9px; border-radius: 999px; }
+
+    .post-media { position: relative; background: #f3f4f6; }
+    .post-img { width: 100%; max-height: 440px; object-fit: cover; display: block; }
+    .heart-pop {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+      font-size: 76px; opacity: 0; pointer-events: none; transition: 0.3s ease;
+    }
+    .heart-pop.show { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+
+    .post-body { padding: 8px 12px 12px; }
+    .action-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .action-left { display: flex; gap: 10px; align-items: center; }
+    .ico-act { background: none; border: none; font-size: 20px; cursor: pointer; display: flex; align-items: center; gap: 4px; color: var(--text); }
+    .ico-act span { font-size: 12px; font-weight: 700; }
+    .ico-act.liked { color: var(--danger); }
+    .post-text { font-size: 13.5px; line-height: 1.5; margin-bottom: 6px; }
+    .comment-list { border-top: 1px solid #f3f4f6; padding-top: 6px; margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+    .c-row { font-size: 12px; display: flex; justify-content: space-between; gap: 8px; }
+    .c-form { display: flex; gap: 6px; margin-top: 8px; }
+    .c-form input { flex: 1; border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 13px; outline: none; background: #fafafa; }
+    .c-form button { border: none; background: none; color: var(--accent); font-weight: 800; font-size: 12px; cursor: pointer; padding: 0 4px; }
+
+    .search-input {
+      width: 100%; border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 14px; font-size: 14px; background: #fff; margin-bottom: 12px; outline: none;
+    }
+    .user-card {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 11px 13px; margin-bottom: 8px;
+    }
+
+    .prof-tabs { display: flex; border-top: 1px solid var(--border); margin: 12px 0 6px; }
+    .prof-tab {
+      flex: 1; background: none; border: none; border-bottom: 2px solid transparent;
+      padding: 10px; font-size: 13px; font-weight: 700; color: var(--sub); cursor: pointer;
+    }
+    .prof-tab.active { color: var(--text); border-bottom-color: var(--text); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+    .grid-cell {
+      aspect-ratio: 1 / 1; background: #e5e7eb; overflow: hidden; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 11px; padding: 6px; text-align: center;
+      color: var(--text); font-weight: 600;
+    }
+    .grid-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .dm-item {
+      display: flex; align-items: center; gap: 10px; background: #fff;
+      border: 1px solid var(--border); border-radius: 16px; padding: 11px 13px; margin-bottom: 8px; cursor: pointer;
+    }
+    .chat-box { display: flex; flex-direction: column; gap: 8px; min-height: 52vh; max-height: 60vh; overflow-y: auto; padding: 8px 2px; }
+    .bubble { max-width: 78%; padding: 9px 13px; border-radius: 18px; font-size: 13px; line-height: 1.4; }
+    .bubble.me { align-self: flex-end; background: var(--grad); color: #fff; border-bottom-right-radius: 4px; }
+    .bubble.other { align-self: flex-start; background: #e5e7eb; color: var(--text); border-bottom-left-radius: 4px; }
+    .chat-form { display: flex; gap: 6px; margin-top: 8px; }
+    .chat-form input { flex: 1; border: 1px solid var(--border); border-radius: 999px; padding: 10px 14px; font-size: 14px; outline: none; }
+
+    .btn-pri { border: none; background: var(--grad); color: #fff; border-radius: 999px; padding: 8px 15px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-sub { border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-danger { border: 1px solid #fecaca; background: #fef2f2; color: var(--danger); border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-del { border: none; background: var(--danger); color: #fff; border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .safe-note { font-size: 11px; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px 11px; margin-bottom: 10px; line-height: 1.45; }
+    .empty-state {
+      text-align: center; padding: 40px 18px; background: #fff;
+      border: 1.5px dashed #d1d5db; border-radius: 18px; color: var(--sub);
+    }
+    .empty-state .emoji { font-size: 36px; margin-bottom: 6px; }
+    .empty-state h3 { font-size: 14px; color: var(--text); margin-bottom: 4px; }
+    .empty-state p { font-size: 12px; line-height: 1.5; }
+
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; align-items: center;
+      padding: 7px 0 calc(9px + env(safe-area-inset-bottom));
+    }
+    .nav-btn { background: none; border: none; color: var(--sub); font-size: 10px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .nav-btn .ico { font-size: 21px; }
+    .nav-btn.active { color: var(--accent); }
+    .nav-plus {
+      background: var(--grad); color: #fff; border: none; width: 44px; height: 44px;
+      border-radius: 15px; font-size: 24px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(99,102,241,0.32);
+    }
+
+    .modal { position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,0.52); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-card { width: min(440px, 100%); background: #fff; border-radius: 22px; padding: 18px; max-height: 88vh; overflow-y: auto; }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--sub); margin-bottom: 4px; }
+    .field input, .field textarea, .field select { width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; font-size: 16px; outline: none; }
+    .icon-pick { display: flex; gap: 6px; flex-wrap: wrap; }
+    .ic-opt { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--border); background: #f9fafb; font-size: 18px; cursor: pointer; }
+    .ic-opt.active { border-color: var(--accent); background: #eef2ff; }
+
+    #story-viewer {
+      position: fixed; inset: 0; z-index: 500; background: #0f172a; color: #fff;
+      display: none; flex-direction: column; justify-content: space-between; padding: calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+    }
+    .sv-bar { height: 3px; background: rgba(255,255,255,0.3); border-radius: 2px; overflow: hidden; margin-bottom: 12px; }
+    .sv-fill { height: 100%; width: 100%; background: #fff; }
+    .sv-content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
+    .sv-content img { max-width: 100%; max-height: 62vh; border-radius: 16px; }
+  </style>
+</head>
+<body>
+
+  <div id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo">Looop</div>
+      <div class="auth-sub">映えゼロ・今日の1コマをシェアしよう</div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-signup" onclick="setAuthMode('signup')">新規登録</button>
+        <button class="auth-tab" id="tab-login" onclick="setAuthMode('login')">ログイン</button>
+      </div>
+      <div class="rule-box">
+        ・アカウントは<strong>1人1個まで</strong><br>
+        ・ユーザー名は<strong>10文字まで</strong>（早い者勝ち！）<br>
+        ・パスワードは<strong>4〜10文字</strong>（※他と同じものは使わないでね）
+      </div>
+      <div id="auth-err" class="auth-err"></div>
+      <div class="field"><label>ユーザー名（1〜10文字・本名NG）</label><input id="au-name" maxlength="10" placeholder="例: sora" /></div>
+      <div class="field"><label>パスワード（4〜10文字）</label><input id="au-pass" type="password" maxlength="10" placeholder="4〜10文字" /></div>
+      <div id="signup-fields">
+        <div class="field"><label>年齢</label><input id="au-age" type="number" min="10" max="99" placeholder="例: 16" /></div>
+        <div class="field">
+          <label>アイコン（写真または絵文字）</label>
+          <div class="icon-preview-row">
+            <div class="avatar lg" style="width:52px;height:52px;font-size:24px;background:#6366f1;" id="au-icon-preview">🐱</div>
+            <label class="file-btn">
+              📁 写真から選ぶ
+              <input type="file" accept="image/*" onchange="handleIconFile(event, 'au')" />
+            </label>
+          </div>
+          <div class="icon-pick" id="au-icons"></div>
+        </div>
+      </div>
+      <button class="btn-pri" style="width:100%;padding:12px;font-size:14px;margin-top:4px;" onclick="submitAuth()" id="auth-submit-btn">Looopをはじめる</button>
+    </div>
+  </div>
+
+  <header>
+    <div class="logo" onclick="switchTab('home')">Looop</div>
+    <div class="head-actions">
+      <span class="online-pill">● ONLINE</span>
+      <button class="icon-btn" onclick="switchTab('notif')" title="通知">🔔<span class="dot-badge" id="notif-dot"></span></button>
+      <button class="icon-btn" onclick="switchTab('dm')" title="DM">💬</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <section id="page-home" class="page active">
+      <div class="stories-wrap" id="stories-bar"></div>
+      <div class="daily-card">
+        <div style="font-size:10px;opacity:.9;font-weight:800;letter-spacing:1px;">TODAY'S LOOOP</div>
+        <div style="font-size:16px;font-weight:900;margin:2px 0;">「帰り道の空」や「今日の机の上」</div>
+        <div style="font-size:11px;opacity:.92;">ダブルタップで❤️いいね ／ 🔖保存できるよ</div>
+      </div>
+      <div class="tags" id="tag-bar">
+        <button class="tag-btn active" data-tag="すべて">すべて</button>
+        <button class="tag-btn" data-tag="#放課後">#放課後</button>
+        <button class="tag-btn" data-tag="#勉強">#勉強</button>
+        <button class="tag-btn" data-tag="#ゲーム">#ゲーム</button>
+        <button class="tag-btn" data-tag="#部活">#部活</button>
+        <button class="tag-btn" data-tag="#日常">#日常</button>
+      </div>
+      <div id="feed"></div>
+    </section>
+
+    <section id="page-discover" class="page">
+      <input class="search-input" id="search-input" placeholder="🔍 ユーザー名・キーワード・タグで検索…" oninput="renderDiscover()" />
+      <h3 style="font-size:13px;color:var(--sub);margin-bottom:8px;">ユーザー</h3>
+      <div id="user-list"></div>
+      <h3 style="font-size:13px;color:var(--sub);margin:14px 0 8px;">投稿</h3>
+      <div class="grid-3" id="discover-grid"></div>
+    </section>
+
+    <section id="page-notif" class="page">
+      <h2 style="font-size:17px;margin-bottom:10px;">🔔 通知</h2>
+      <div id="notif-list"></div>
+    </section>
+
+    <section id="page-dm" class="page">
+      <div id="dm-list-view">
+        <h2 style="font-size:17px;margin-bottom:8px;">💬 DM（トーク）</h2>
+        <div class="safe-note">⚠️ 本名・学校名・住所・電話番号・LINEなどの連絡先は送らないでね（自動ブロック対象）。</div>
+        <div id="dm-threads"></div>
+      </div>
+      <div id="dm-chat-view" style="display:none;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <button class="btn-sub" onclick="closeChat()">← 戻る</button>
+          <strong id="chat-partner-name">相手</strong>
+        </div>
+        <div class="safe-note">⚠️ 個人情報は書かずに楽しく話そう。</div>
+        <div class="chat-box" id="chat-box"></div>
+        <form class="chat-form" onsubmit="sendDM(event)">
+          <input id="dm-input" type="text" placeholder="メッセージを入力…" />
+          <button class="btn-pri" type="submit">送信</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="page-profile" class="page">
+      <div class="card" style="padding:16px;" id="profile-card"></div>
+      <div class="prof-tabs" id="prof-tabs"></div>
+      <div class="grid-3" id="profile-grid"></div>
+    </section>
+  </div>
+
+  <nav>
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span><span>ホーム</span></button>
+    <button class="nav-btn" data-tab="discover" onclick="switchTab('discover')"><span class="ico">🔍</span><span>さがす</span></button>
+    <button class="nav-plus" onclick="openModal('post-modal')">＋</button>
+    <button class="nav-btn" data-tab="dm" onclick="switchTab('dm')"><span class="ico">💬</span><span>DM</span></button>
+    <button class="nav-btn" data-tab="profile" onclick="openProfile(currentUid)"><span class="ico">😊</span><span>自分</span></button>
+  </nav>
+
+  <div id="post-modal" class="modal">
+    <div class="modal-card">
+      <h2 style="font-size:17px;margin-bottom:10px;">今日の1コマを投稿</h2>
+      <div class="safe-note">🛡️ 暴言・危険な内容・個人情報は自動ブロック！自分が撮った写真だけにしてね。</div>
+      <div class="field"><label>写真を選ぶ</label><input type="file" id="post-file" accept="image/*" /></div>
+      <div class="field"><label>タグ</label>
+        <select id="post-tag"><option>#放課後</option><option>#勉強</option><option>#ゲーム</option><option>#部活</option><option>#日常</option></select>
+      </div>
+      <div class="field"><label>ひとこと</label><textarea id="post-text" rows="3" placeholder="今日あったことを気軽に！"></textarea></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn-sub" onclick="closeModals()">やめる</button>
+        <button class="btn-pri" onclick="submitPost()">投稿する</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="story-modal" class="modal">
+    <div class="modal-card">
+      <h2 style="font-size:17px;margin-bottom:10px;">ストーリーを追加</h2>
+      <div class="safe-note">🛡️ 個人情報や危険な内容は載せないでね。</div>
+      <div class="field"><label>写真（任意）</label><input type="file" id="st-file" accept="image/*" /></div>
+      <div class="field"><label>ひとこと</label><input id="st-text" maxlength="60" placeholder="今なにしてる？" /></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn-sub" onclick="closeModals()">やめる</button>
+        <button class="btn-pri" onclick="submitStory()">シェア</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="edit-modal" class="modal">
+    <div class="modal-card">
+      <h2 style="font-size:17px;margin-bottom:10px;">プロフィール編集</h2>
+      <div class="field"><label>年齢</label><input id="ed-age" type="number" min="10" max="99" /></div>
+      <div class="field"><label>自己紹介</label><textarea id="ed-bio" rows="2" maxlength="80"></textarea></div>
+      <div class="field">
+        <label>アイコン（写真または絵文字）</label>
+        <div class="icon-preview-row">
+          <div class="avatar lg" style="width:56px;height:56px;font-size:26px;background:#6366f1;" id="ed-icon-preview">🐱</div>
+          <label class="file-btn">
+            📁 写真から選ぶ
+            <input type="file" accept="image/*" onchange="handleIconFile(event, 'ed')" />
+          </label>
+        </div>
+        <div class="icon-pick" id="ed-icons"></div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn-sub" onclick="closeModals()">やめる</button>
+        <button class="btn-pri" onclick="saveProfile()">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="story-viewer" onclick="closeStory()">
+    <div>
+      <div class="sv-bar"><div class="sv-fill"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong id="sv-user">ユーザー</strong>
+        <button class="btn-sub" style="background:rgba(255,255,255,0.2);color:#fff;border:none;" onclick="closeStory()">✕</button>
+      </div>
+    </div>
+    <div class="sv-content" id="sv-body"></div>
+    <div style="text-align:center;font-size:11px;opacity:0.7;">タップして閉じる</div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://lyigpntxjfcmciigdzcy.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_04JE86GBpanagXsQHQZV6A_bHp6np9b';
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const ICONS = ['🐱','🐶','🐼','🦊','🐸','🐰','🌟','🎮','🎧','⚽','📚','🍦'];
+    const COLORS = ['#6366f1','#8b5cf6','#ec4899','#06b6d4','#10b981','#f59e0b'];
+    const NG_WORDS = ['死ね','殺す','バカ','アホ','きもい','住所','電話番号','LINE','line','カカオ','インスタ教','学校名','制服','会いに行','エロ','アダルト'];
+
+    function isUnsafeText(text) {
+      if (!text) return false;
+      const lower = text.toLowerCase();
+      if (NG_WORDS.some(w => lower.includes(w.toLowerCase()))) return true;
+      if (/\d{2,4}[-\s]?\d{3,4}[-\s]?\d{4}/.test(text)) return true;
+      return false;
+    }
+
+    function compressImage(file, maxSize, cb) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (maxSize === 'square') {
+            c.width = 200; c.height = 200;
+            const m = Math.min(w, h);
+            c.getContext('2d').drawImage(img, (w - m) / 2, (h - m) / 2, m, m, 0, 0, 200, 200);
+          } else {
+            const ratio = Math.min(maxSize / w, maxSize / h, 1);
+            c.width = Math.round(w * ratio); c.height = Math.round(h * ratio);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          }
+          cb(c.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleIconFile(event, target) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      compressImage(file, 'square', dataUrl => {
+        if (target === 'au') { auIcon = dataUrl; renderAuIcons(); }
+        else { edIcon = dataUrl; renderEdIcons(); }
+      });
+    }
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const renderIconInner = icon => (icon && String(icon).startsWith('data:image')) ? `<img src="${icon}" alt="icon" />` : esc(icon || '🐱');
+    const fmtTime = iso => {
+      if (!iso) return '';
+      const d = new Date(iso);
+      return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    };
+
+    let users = [], posts = [], stories = [], follows = [], saves = [], notifs = [];
+    let currentUid = localStorage.getItem('looop_online_uid') || '';
+    let createdAccountId = localStorage.getItem('looop_online_created') || '';
+    let authMode = 'signup', auIcon = ICONS[0], edIcon = ICONS[0];
+    let currentTag = 'すべて', viewingUid = '', profTab = 'posts', activeChatUid = null;
+
+    const getUser = id => users.find(u => u.id === id);
+    const getMe = () => getUser(currentUid);
+    const myFollowIds = () => follows.filter(f => f.follower_id === currentUid).map(f => f.target_id);
+    const mySaveIds = () => saves.filter(s => s.uid === currentUid).map(s => s.post_id);
+    const dmKey = (a, b) => [a, b].sort().join('__');
+
+    async function loadAll() {
+      const [uRes, pRes, sRes, fRes, svRes, nRes] = await Promise.all([
+        sb.from('users').select('*').order('created_at', { ascending: true }),
+        sb.from('posts').select('*').order('created_at', { ascending: false }),
+        sb.from('stories').select('*').order('created_at', { ascending: false }),
+        sb.from('follows').select('*'),
+        sb.from('saves').select('*'),
+        sb.from('notifs').select('*').order('created_at', { ascending: false })
+      ]);
+      users = uRes.data || [];
+      posts = pRes.data || [];
+      stories = sRes.data || [];
+      follows = fRes.data || [];
+      saves = svRes.data || [];
+      notifs = nRes.data || [];
+
+      if (currentUid && !users.some(u => u.id === currentUid)) {
+        currentUid = '';
+        localStorage.removeItem('looop_online_uid');
+      }
+      if (currentUid) {
+        document.getElementById('auth-screen').style.display = 'none';
+        renderStories(); renderFeed();
+        if (document.getElementById('page-discover').classList.contains('active')) renderDiscover();
+        if (document.getElementById('page-profile').classList.contains('active')) renderProfile();
+        if (document.getElementById('page-dm').classList.contains('active') && !activeChatUid) renderDMThreads();
+      }
+    }
+
+    async function pushNotif(toUid, text) {
+      if (!toUid || toUid === currentUid) return;
+      await sb.from('notifs').insert({ to_uid: toUid, text });
+    }
+
+    function renderAuIcons() {
+      document.getElementById('au-icon-preview').innerHTML = renderIconInner(auIcon);
+      document.getElementById('au-icons').innerHTML = ICONS.map(ic =>
+        `<button type="button" class="ic-opt ${ic === auIcon ? 'active' : ''}" onclick="auIcon='${ic}';renderAuIcons();">${ic}</button>`
+      ).join('');
+    }
+    function setAuthMode(m) {
+      authMode = m;
+      document.getElementById('tab-signup').classList.toggle('active', m === 'signup');
+      document.getElementById('tab-login').classList.toggle('active', m === 'login');
+      document.getElementById('signup-fields').style.display = m === 'signup' ? 'block' : 'none';
+      document.getElementById('auth-submit-btn').textContent = m === 'signup' ? 'Looopをはじめる' : 'ログイン';
+      document.getElementById('auth-err').textContent = '';
+    }
+    async function submitAuth() {
+      const name = document.getElementById('au-name').value.trim();
+      const pass = document.getElementById('au-pass').value.trim();
+      const err = document.getElementById('auth-err');
+      err.textContent = '';
+      if (!name || name.length > 10) { err.textContent = 'ユーザー名は1〜10文字で入力してね'; return; }
+      if (pass.length < 4 || pass.length > 10) { err.textContent = 'パスワードは4〜10文字で入力してね'; return; }
+
+      if (authMode === 'signup') {
+        if (createdAccountId && users.some(u => u.id === createdAccountId)) {
+          err.textContent = 'アカウントは1人1個までです（作り直す場合はアカウント削除してね）'; return;
+        }
+        const age = parseInt(document.getElementById('au-age').value, 10);
+        if (isNaN(age) || age < 10 || age > 99) { err.textContent = '年齢（10〜99）を入力してね'; return; }
+        if (isUnsafeText(name)) { err.textContent = '安全のためそのユーザー名は使えません'; return; }
+        const { data: exist } = await sb.from('users').select('id').ilike('name', name);
+        if (exist && exist.length) { err.textContent = 'そのユーザー名はすでに使われています！（早い者勝ち）'; return; }
+        const id = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        const { error } = await sb.from('users').insert({
+          id, name, pass, age, icon: auIcon, color: COLORS[users.length % COLORS.length], bio: 'よろしく！'
+        });
+        if (error) { err.textContent = '登録に失敗しました：' + error.message; return; }
+        currentUid = id; createdAccountId = id;
+        localStorage.setItem('looop_online_uid', id);
+        localStorage.setItem('looop_online_created', id);
+      } else {
+        const { data: found } = await sb.from('users').select('*').ilike('name', name).eq('pass', pass);
+        if (!found || !found.length) { err.textContent = 'ユーザー名またはパスワードがちがいます'; return; }
+        currentUid = found[0].id;
+        localStorage.setItem('looop_online_uid', currentUid);
+      }
+      await loadAll();
+      document.getElementById('auth-screen').style.display = 'none';
+      switchTab('home');
+    }
+    function logout() {
+      currentUid = '';
+      localStorage.removeItem('looop_online_uid');
+      document.getElementById('auth-screen').style.display = 'flex';
+      setAuthMode('login');
+    }
+    async function deleteAccount() {
+      if (!confirm('本当にアカウントを削除しますか？\n投稿・ストーリー・フォロー・DMがすべて消えます。')) return;
+      const tid = currentUid;
+      await sb.from('users').delete().eq('id', tid);
+      if (createdAccountId === tid) {
+        createdAccountId = '';
+        localStorage.removeItem('looop_online_created');
+      }
+      currentUid = '';
+      localStorage.removeItem('looop_online_uid');
+      await loadAll();
+      document.getElementById('auth-screen').style.display = 'flex';
+      setAuthMode('signup');
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(`page-${tab}`).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      if (tab === 'home') { renderStories(); renderFeed(); }
+      if (tab === 'discover') renderDiscover();
+      if (tab === 'notif') { document.getElementById('notif-dot').style.display = 'none'; renderNotifs(); }
+      if (tab === 'dm') { closeChat(); renderDMThreads(); }
+    }
+    function openProfile(uid) { viewingUid = uid; profTab = 'posts'; switchTab('profile'); renderProfile(); }
+
+    function renderStories() {
+      const bar = document.getElementById('stories-bar');
+      let html = `<div class="story-item" onclick="openModal('story-modal')">
+        <div class="story-ring add"><div class="story-inner">
+          <div class="story-avatar" style="background:#f3f4f6;color:#111;">＋</div>
+        </div></div>
+        <div class="story-name">ストーリー</div>
+      </div>`;
+      html += stories.map(s => {
+        const u = getUser(s.uid); if (!u) return '';
+        return `<div class="story-item" onclick="openStory(${s.id})">
+          <div class="story-ring"><div class="story-inner">
+            <div class="story-avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
+          </div></div>
+          <div class="story-name">${u.id === currentUid ? 'あなた' : esc(u.name)}</div>
+        </div>`;
+      }).join('');
+      bar.innerHTML = html;
+    }
+    async function submitStory() {
+      const text = document.getElementById('st-text').value.trim();
+      const file = document.getElementById('st-file').files[0];
+      if (!text && !file) { alert('写真かひとことを入れてね'); return; }
+      if (isUnsafeText(text)) { alert('🛡️ 安全フィルターでブロックされました'); return; }
+      const push = async img => {
+        await sb.from('stories').insert({ uid: currentUid, text, img: img || '' });
+        document.getElementById('st-text').value = ''; document.getElementById('st-file').value = '';
+        closeModals(); await loadAll();
+      };
+      if (file) compressImage(file, 720, push); else push('');
+    }
+    function openStory(id) {
+      const s = stories.find(x => x.id === id); if (!s) return;
+      const u = getUser(s.uid);
+      document.getElementById('sv-user').textContent = u ? u.name : 'ストーリー';
+      document.getElementById('sv-body').innerHTML = `${s.img ? `<img src="${s.img}" />` : ''}<div style="font-size:18px;font-weight:700;">${esc(s.text)}</div>`;
+      document.getElementById('story-viewer').style.display = 'flex';
+    }
+    function closeStory() { document.getElementById('story-viewer').style.display = 'none'; }
+
+    async function toggleFollow(uid) {
+      const isF = myFollowIds().includes(uid);
+      if (isF) await sb.from('follows').delete().eq('follower_id', currentUid).eq('target_id', uid);
+      else {
+        await sb.from('follows').insert({ follower_id: currentUid, target_id: uid });
+        await pushNotif(uid, `${getMe().name}さんがあなたをフォローしました`);
+      }
+      await loadAll();
+    }
+
+    function renderNotifs() {
+      const list = notifs.filter(n => n.to_uid === currentUid);
+      document.getElementById('notif-list').innerHTML = list.length
+        ? list.map(n => `<div class="user-card"><div><strong>${esc(n.text)}</strong><div class="sub">${fmtTime(n.created_at)}</div></div></div>`).join('')
+        : `<div class="empty-state"><div class="emoji">🔔</div><h3>通知はまだありません</h3><p>いいねやコメント・フォローされるとここに表示されます。</p></div>`;
+    }
+
+    async function openDM(uid) {
+      const u = getUser(uid); if (!u) return;
+      activeChatUid = uid;
+      switchTab('dm');
+      document.getElementById('dm-list-view').style.display = 'none';
+      document.getElementById('dm-chat-view').style.display = 'block';
+      document.getElementById('chat-partner-name').textContent = `${u.name} (${u.age}歳)`;
+      await renderChat();
+    }
+    function closeChat() {
+      activeChatUid = null;
+      document.getElementById('dm-list-view').style.display = 'block';
+      document.getElementById('dm-chat-view').style.display = 'none';
+    }
+    async function renderChat() {
+      if (!activeChatUid) return;
+      const room = dmKey(currentUid, activeChatUid);
+      const { data } = await sb.from('dms').select('*').eq('room', room).order('created_at', { ascending: true });
+      const box = document.getElementById('chat-box');
+      box.innerHTML = (data && data.length)
+        ? data.map(m => `<div class="bubble ${m.from_uid === currentUid ? 'me' : 'other'}">${esc(m.text)}</div>`).join('')
+        : '<div class="sub" style="text-align:center;margin-top:24px;">あいさつを送ってみよう！</div>';
+      box.scrollTop = box.scrollHeight;
+    }
+    async function sendDM(e) {
+      e.preventDefault();
+      const inp = document.getElementById('dm-input');
+      const txt = inp.value.trim(); if (!txt || !activeChatUid) return;
+      if (isUnsafeText(txt)) { alert('🛡️ 危険な言葉や個人情報が含まれているため送信をブロックしました。'); return; }
+      await sb.from('dms').insert({ room: dmKey(currentUid, activeChatUid), from_uid: currentUid, text: txt });
+      inp.value = ''; await renderChat();
+    }
+    function renderDMThreads() {
+      const others = users.filter(u => u.id !== currentUid);
+      document.getElementById('dm-threads').innerHTML = others.length ? others.map(u =>
+        `<div class="dm-item" onclick="openDM('${u.id}')">
+          <div class="avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
+          <div style="flex:1;min-width:0;">
+            <div class="uname">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div>
+            <div class="sub">タップして会話をはじめる</div>
+          </div>
+        </div>`
+      ).join('') : `<div class="empty-state"><div class="emoji">💬</div><h3>まだ他のユーザーがいません</h3><p>友達が登録すると、ここでリアルタイムDMができます！</p></div>`;
+    }
+
+    function renderDiscover() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const others = users.filter(u => u.id !== currentUid && (!q || u.name.toLowerCase().includes(q)));
+      const fl = myFollowIds();
+      document.getElementById('user-list').innerHTML = others.length ? others.map(u => {
+        const isF = fl.includes(u.id);
+        return `<div class="user-card">
+          <div class="user-row" onclick="openProfile('${u.id}')" style="flex:1;min-width:0;">
+            <div class="avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
+            <div><div class="uname">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div><div class="sub">${esc(u.bio)}</div></div>
+          </div>
+          <button class="${isF ? 'btn-sub' : 'btn-pri'}" onclick="toggleFollow('${u.id}')">${isF ? 'フォロー中' : 'フォロー'}</button>
+        </div>`;
+      }).join('') : `<div class="sub" style="padding:8px 0;">該当するユーザーはいません</div>`;
+
+      const pList = posts.filter(p => !q || (p.text || '').toLowerCase().includes(q) || (p.tag || '').toLowerCase().includes(q));
+      document.getElementById('discover-grid').innerHTML = pList.map(p =>
+        `<div class="grid-cell" onclick="switchTab('home')">${p.img ? `<img src="${p.img}" />` : esc(p.text)}</div>`
+      ).join('');
+    }
+
+    function setProfTab(t) { profTab = t; renderProfile(); }
+    function renderProfile() {
+      const u = getUser(viewingUid); if (!u) return;
+      const isMe = u.id === currentUid, isF = myFollowIds().includes(u.id);
+      const myPosts = posts.filter(p => p.uid === u.id);
+      const savedIds = mySaveIds();
+      const savedPosts = posts.filter(p => savedIds.includes(p.id));
+      const fCount = follows.filter(f => f.follower_id === u.id).length;
+
+      document.getElementById('profile-card').innerHTML = `
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
+          <div class="avatar lg" style="background:${u.color}">${renderIconInner(u.icon)}</div>
+          <div style="flex:1;">
+            <div style="font-size:19px;font-weight:900;display:flex;align-items:center;gap:6px;">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div>
+            <div style="display:flex;gap:16px;margin-top:6px;font-size:12px;">
+              <span><strong>${myPosts.length}</strong> 投稿</span>
+              <span><strong>${fCount}</strong> フォロー</span>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:13px;color:#374151;margin-bottom:12px;">${esc(u.bio)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${isMe ? `<button class="btn-sub" onclick="openEditProfile()">編集</button>
+            <button class="btn-danger" onclick="logout()">ログアウト</button>
+            <button class="btn-del" onclick="deleteAccount()">アカウント削除</button>`
+          : `<button class="${isF ? 'btn-sub' : 'btn-pri'}" onclick="toggleFollow('${u.id}')">${isF ? 'フォロー中' : 'フォローする'}</button>
+            <button class="btn-pri" onclick="openDM('${u.id}')">💬 DM</button>`}
+        </div>`;
+
+      document.getElementById('prof-tabs').innerHTML = `
+        <button class="prof-tab ${profTab === 'posts' ? 'active' : ''}" onclick="setProfTab('posts')">📷 投稿</button>
+        ${isMe ? `<button class="prof-tab ${profTab === 'saved' ? 'active' : ''}" onclick="setProfTab('saved')">🔖 保存済み</button>` : ''}`;
+
+      const list = profTab === 'saved' ? savedPosts : myPosts;
+      document.getElementById('profile-grid').innerHTML = list.length
+        ? list.map(p => `<div class="grid-cell" onclick="switchTab('home')">${p.img ? `<img src="${p.img}" />` : esc(p.text)}</div>`).join('')
+        : `<div class="sub" style="grid-column:1/-1;text-align:center;padding:24px;">まだありません</div>`;
+    }
+
+    function doubleTapLike(id) {
+      const pop = document.getElementById(`hp-${id}`);
+      if (pop) { pop.classList.add('show'); setTimeout(() => pop.classList.remove('show'), 550); }
+      const p = posts.find(x => x.id === id);
+      if (p && !(p.liked_by || []).includes(currentUid)) toggleLike(id);
+    }
+    async function toggleSave(id) {
+      const isS = mySaveIds().includes(id);
+      if (isS) await sb.from('saves').delete().eq('uid', currentUid).eq('post_id', id);
+      else await sb.from('saves').insert({ uid: currentUid, post_id: id });
+      await loadAll();
+    }
+    async function addComment(e, id) {
+      e.preventDefault();
+      const inp = e.target.querySelector('input');
+      const txt = inp.value.trim(); if (!txt) return;
+      if (isUnsafeText(txt)) { alert('🛡️ 安全フィルターでコメントをブロックしました'); return; }
+      const p = posts.find(x => x.id === id); if (!p) return;
+      const cmts = [...(p.comments || []), { uid: currentUid, text: txt }];
+      await sb.from('posts').update({ comments: cmts }).eq('id', id);
+      await pushNotif(p.uid, `${getMe().name}さんがコメントしました：「${txt.slice(0,12)}」`);
+      inp.value = ''; await loadAll();
+    }
+
+    function postHtml(p) {
+      const u = getUser(p.uid); if (!u) return '';
+      const liked = (p.liked_by || []).includes(currentUid);
+      const saved = mySaveIds().includes(p.id);
+      const isMine = p.uid === currentUid;
+      const cmts = p.comments || [];
+      return `<article class="card">
+        <div class="post-head">
+          <div class="user-row" onclick="openProfile('${u.id}')">
+            <div class="avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
+            <div><div class="uname">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div><div class="sub">${fmtTime(p.created_at)}</div></div>
+          </div>
+          <div class="ptag">${esc(p.tag)}</div>
+        </div>
+        ${p.img ? `<div class="post-media" ondblclick="doubleTapLike(${p.id})"><img class="post-img" src="${p.img}" /><div class="heart-pop" id="hp-${p.id}">❤️</div></div>` : ''}
+        <div class="post-body">
+          <div class="action-row">
+            <div class="action-left">
+              <button class="ico-act ${liked ? 'liked' : ''}" onclick="toggleLike(${p.id})">${liked ? '❤️' : '🤍'} <span>${p.likes}</span></button>
+              ${!isMine ? `<button class="ico-act" onclick="openDM('${u.id}')">💬</button>` : ''}
+              ${isMine ? `<button class="ico-act" onclick="deletePost(${p.id})" title="削除">🗑️</button>` : `<button class="ico-act" onclick="reportPost(${p.id})" title="通報">🚩</button>`}
+            </div>
+            <button class="ico-act" onclick="toggleSave(${p.id})" title="保存">${saved ? '🔖' : '📑'}</button>
+          </div>
+          ${p.text ? `<div class="post-text"><strong>${esc(u.name)}</strong> ${esc(p.text)}</div>` : ''}
+          ${cmts.length ? `<div class="comment-list">${cmts.map(c => {
+            const cu = getUser(c.uid);
+            return `<div class="c-row"><span><strong>${cu ? esc(cu.name) : 'ユーザー'}</strong> ${esc(c.text)}</span></div>`;
+          }).join('')}</div>` : ''}
+          <form class="c-form" onsubmit="addComment(event, ${p.id})">
+            <input type="text" placeholder="コメントを追加…" />
+            <button type="submit">投稿</button>
+          </form>
+        </div>
+      </article>`;
+    }
+
+    function renderFeed() {
+      const list = currentTag === 'すべて' ? posts : posts.filter(p => p.tag === currentTag);
+      document.getElementById('feed').innerHTML = list.length ? list.map(postHtml).join('')
+        : `<div class="empty-state"><div class="emoji">✨</div><h3>最初の1コマを投稿しよう！</h3><p>まだ投稿がありません。<br>下の「＋」ボタンから今日の1枚をシェアしてね。</p></div>`;
+    }
+    async function toggleLike(id) {
+      const p = posts.find(x => x.id === id); if (!p) return;
+      const lb = [...(p.liked_by || [])];
+      const i = lb.indexOf(currentUid);
+      let likes = p.likes || 0;
+      if (i >= 0) { lb.splice(i, 1); likes = Math.max(0, likes - 1); }
+      else { lb.push(currentUid); likes++; await pushNotif(p.uid, `${getMe().name}さんがいいね！しました`); }
+      await sb.from('posts').update({ likes, liked_by: lb }).eq('id', id);
+      await loadAll();
+    }
+    async function deletePost(id) { await sb.from('posts').delete().eq('id', id); await loadAll(); }
+    async function reportPost(id) {
+      if (confirm('この投稿を通報してタイムラインから削除しますか？')) {
+        await sb.from('posts').delete().eq('id', id); await loadAll();
+      }
+    }
+
+    document.querySelectorAll('.tag-btn').forEach(b => b.addEventListener('click', () => {
+      currentTag = b.dataset.tag;
+      document.querySelectorAll('.tag-btn').forEach(x => x.classList.toggle('active', x === b));
+      renderFeed();
+    }));
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+
+    function openEditProfile() {
+      const me = getMe(); if (!me) return;
+      document.getElementById('ed-age').value = me.age;
+      document.getElementById('ed-bio').value = me.bio;
+      edIcon = me.icon; renderEdIcons(); openModal('edit-modal');
+    }
+    function renderEdIcons() {
+      document.getElementById('ed-icon-preview').innerHTML = renderIconInner(edIcon);
+      document.getElementById('ed-icons').innerHTML = ICONS.map(ic =>
+        `<button type="button" class="ic-opt ${ic === edIcon ? 'active' : ''}" onclick="edIcon='${ic}';renderEdIcons();">${ic}</button>`
+      ).join('');
+    }
+    async function saveProfile() {
+      const me = getMe(); if (!me) return;
+      const age = parseInt(document.getElementById('ed-age').value, 10);
+      const bio = document.getElementById('ed-bio').value.trim();
+      if (isUnsafeText(bio)) { alert('🛡️ 危険な言葉や個人情報が含まれています。'); return; }
+      await sb.from('users').update({
+        age: (!isNaN(age) && age >= 10 && age <= 99) ? age : me.age,
+        bio, icon: edIcon
+      }).eq('id', currentUid);
+      closeModals(); await loadAll(); renderProfile(); renderStories();
+    }
+
+    async function submitPost() {
+      const text = document.getElementById('post-text').value.trim();
+      const tag = document.getElementById('post-tag').value;
+      const file = document.getElementById('post-file').files[0];
+      if (!text && !file) { alert('写真かひとことを入れてね'); return; }
+      if (isUnsafeText(text)) { alert('🛡️ 危険な内容や個人情報が含まれているため、投稿はブロックされました。'); return; }
+      const push = async img => {
+        await sb.from('posts').insert({ uid: currentUid, tag, text, img: img || '', likes: 0, liked_by: [], comments: [] });
+        document.getElementById('post-text').value = ''; document.getElementById('post-file').value = '';
+        closeModals(); await loadAll(); switchTab('home');
+      };
+      if (file) compressImage(file, 720, push); else push('');
+    }
+
+    // リアルタイム自動更新（DMやタイムラインを自動反映）
+    setInterval(() => {
+      if (!currentUid) return;
+      if (activeChatUid) renderChat();
+    }, 4000);
+
+    renderAuIcons();
+    loadAll();
+  </script>
+</body>
+</html>
