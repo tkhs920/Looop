@@ -1116,6 +1116,8 @@ async function toggleBlock(uid) {
       const txt = inp.value.trim();
       if (!txt) return;
       if (!activeChatUid) { alert('送信先が見つかりません。'); return; }
+      const check = canContact(activeChatUid);
+      if (!check.ok) { alert(check.msg); return; }
       if (isUnsafeText(txt)) { alert('🛡️ 危険な言葉や個人情報が含まれているため送信をブロックしました。'); return; }
       try {
         const { error } = await sb.from('dms').insert({
