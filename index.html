@@ -857,6 +857,7 @@ async function toggleBlock(uid) {
       if (currentUid && !users.some(u => u.id === currentUid)) {
         currentUid = '';
         localStorage.removeItem('looop_online_uid');
+        document.getElementById('auth-screen').style.display = 'flex';
       }
       if (currentUid) {
         // 新着通知チェック
