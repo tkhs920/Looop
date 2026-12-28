@@ -1193,7 +1193,12 @@
       ]);
       users = uRes.data || [];
       posts = pRes.data || [];
-      stories = sRes.data || [];
+      const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+      const rawStories = sRes.data || [];
+      stories = rawStories.filter(s => !s.created_at || new Date(s.created_at).getTime() > dayAgo);
+      if (rawStories.length > stories.length) {
+        sb.from('stories').delete().lt('created_at', new Date(dayAgo).toISOString());
+      }
       follows = fRes.data || [];
       saves = svRes.data || [];
       notifs = nRes.data || [];
