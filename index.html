@@ -780,6 +780,9 @@
 
     let users = [], posts = [], stories = [], follows = [], saves = [], notifs = [], allDms = [];
     let currentUid = localStorage.getItem('looop_online_uid') || '';
+    if (currentUid) {
+      document.getElementById('auth-screen').style.display = 'none';
+    }
     let createdAccountId = localStorage.getItem('looop_online_created') || '';
     let authMode = 'signup', auIcon = ICONS[0], edIcon = ICONS[0];
     let currentTag = 'すべて', viewingUid = '', profTab = 'posts', activeChatUid = null, editingPostId = null, currentStoryId = null;
