@@ -79,7 +79,6 @@
       border-radius: 14px; padding: 9px 12px; margin-bottom: 12px; line-height: 1.55;
     }
     .auth-err { color: var(--danger); font-size: 12px; font-weight: 700; min-height: 18px; margin-bottom: 6px; }
-
     header {
       position: sticky; top: 0; z-index: 30;
       background: var(--header-bg); backdrop-filter: blur(18px);
@@ -492,7 +491,6 @@
       <div class="prof-tabs" id="prof-tabs"></div>
       <div class="grid-3" id="profile-grid"></div>
     </section>
-
     <section id="page-rooms" class="page">
       <div class="card" style="padding:16px; margin-bottom:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -581,14 +579,12 @@
         <button class="tag-btn" onclick="switchRoomGameTab('rps', this)">✊ じゃんけん</button>
       </div>
 
-      <!-- 反射神経 -->
       <div id="rgTab-react" class="room-game-content">
         <div class="sub">枠が<strong>緑色</strong>に変わったらすぐタップ！（小さいほどスゴい）</div>
         <div id="react-box" class="react-box" onclick="handleReactClick()">タップしてスタート</div>
         <div id="react-result" class="sub" style="margin-top:8px; text-align:center; font-weight:700;"></div>
       </div>
 
-      <!-- 連打 -->
       <div id="rgTab-tap" class="room-game-content" style="display:none;">
         <div class="sub">制限時間10秒で何回タップできるかな？</div>
         <div style="display:flex; justify-content:space-between; margin-top:8px; font-weight:800;">
@@ -599,7 +595,6 @@
         <div id="tap-best" class="sub" style="margin-top:8px; text-align:center;"></div>
       </div>
 
-      <!-- 10秒ぴったり -->
       <div id="rgTab-timer" class="room-game-content" style="display:none;">
         <div class="sub">スタートから<strong>10.00秒</strong>ちょうどでストップ！（誤差が小さいほど上位）</div>
         <div id="timer-display" style="font-size:32px; font-weight:900; text-align:center; margin:12px 0; font-variant-numeric:tabular-nums;">0.00秒</div>
@@ -607,7 +602,6 @@
         <div id="timer-result" class="sub" style="margin-top:8px; text-align:center; font-weight:700;"></div>
       </div>
 
-      <!-- 暗算 -->
       <div id="rgTab-math" class="room-game-content" style="display:none;">
         <div class="sub">20秒間で何問正解できるかな？</div>
         <div id="math-area" style="text-align:center; margin-top:10px;">
@@ -616,7 +610,6 @@
         <div id="math-result" class="sub" style="margin-top:8px; text-align:center; font-weight:700;"></div>
       </div>
 
-      <!-- じゃんけん -->
       <div id="rgTab-rps" class="room-game-content" style="display:none;">
         <div class="sub">コンピューターと勝負！</div>
         <div class="rps-row">
@@ -664,20 +657,6 @@
       <div style="display:flex;gap:8px;justify-content:flex-end;">
         <button class="btn-sub" onclick="closeModals()">やめる</button>
         <button class="btn-pri" onclick="submitPost()">投稿する</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="edit-post-modal" class="modal">
-    <div class="modal-card">
-      <h2 style="font-size:17px;margin-bottom:10px;">投稿を編集</h2>
-      <div class="field"><label>タグ</label>
-        <select id="ep-tag"><option>#放課後</option><option>#勉強</option><option>#ゲーム</option><option>#部活</option><option>#日常</option></select>
-      </div>
-      <div class="field"><label>ひとこと</label><textarea id="ep-text" rows="3" placeholder="文章を編集…"></textarea></div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button class="btn-sub" onclick="closeModals()">やめる</button>
-        <button class="btn-pri" onclick="saveEditPost()">保存する</button>
       </div>
     </div>
   </div>
@@ -753,7 +732,6 @@
     </div>
     <audio id="remote-audio" autoplay playsinline></audio>
   </div>
-
   <script>
     const SUPABASE_URL = 'https://lyigpntxjfcmciigdzcy.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_04JE86GBpanagXsQHQZV6A_bHp6np9b';
@@ -1126,7 +1104,6 @@
       }).join('');
     }
 
-    // 1. 反射神経
     let reactState = 'idle', reactTimer = null, reactStartTime = 0;
     function handleReactClick() {
       const box = document.getElementById('react-box'); const res = document.getElementById('react-result');
@@ -1144,7 +1121,6 @@
       }
     }
 
-    // 2. 連打
     let tapRunning = false, tapCount = 0, tapInterval = null, tapEndTime = 0;
     function handleTapClick() {
       const btn = document.getElementById('tap-btn'), countEl = document.getElementById('tap-count'), timeEl = document.getElementById('tap-time'), bestEl = document.getElementById('tap-best');
@@ -1163,7 +1139,6 @@
       } else { tapCount++; countEl.textContent = String(tapCount); }
     }
 
-    // 3. 10秒ぴったり
     let timerRunning = false, timerStart = 0, timerLoop = null;
     function handleTimerClick() {
       const disp = document.getElementById('timer-display'), btn = document.getElementById('timer-btn'), res = document.getElementById('timer-result');
@@ -1182,7 +1157,6 @@
       }
     }
 
-    // 4. 暗算
     let mathRunning = false, mathScore = 0, mathAnswer = 0, mathTick = null;
     function startMathGame() {
       mathRunning = true; mathScore = 0; const mathEndTime = Date.now() + 20000;
@@ -1213,7 +1187,6 @@
     }
     function answerMath(val) { if (!mathRunning) return; if (val === mathAnswer) mathScore++; nextMathQ(); }
 
-    // 5. じゃんけん
     function playRPS(myHand) {
       const hands = ['✊', '✌️', '✋'], cpu = hands[Math.floor(Math.random() * 3)];
       let result = 'あいこ！';
@@ -1221,8 +1194,6 @@
       else if (myHand !== cpu) result = 'あなたの負け…😢';
       document.getElementById('rps-result').textContent = `あなた ${myHand} vs ${cpu} CPU → ${result}`;
     }
-
-    // 投稿・タイムライン関連
     async function submitPost() {
       const text = document.getElementById('post-text').value.trim();
       const tag = document.getElementById('post-tag').value;
@@ -1324,6 +1295,7 @@
       document.getElementById('signup-fields').style.display = m === 'signup' ? 'block' : 'none';
       document.getElementById('auth-submit-btn').textContent = m === 'signup' ? 'Looopをはじめる' : 'ログイン';
     }
+
     async function submitAuth() {
       const name = document.getElementById('au-name').value.trim(), pass = document.getElementById('au-pass').value.trim(), err = document.getElementById('auth-err');
       err.textContent = '';
@@ -1361,6 +1333,7 @@
       document.getElementById('au-icon-preview').innerHTML = renderIconInner(auIcon);
       document.getElementById('au-icons').innerHTML = ICONS.map(ic => `<button type="button" class="ic-opt ${ic === auIcon ? 'active' : ''}" onclick="auIcon='${ic}';renderAuIcons();">${ic}</button>`).join('');
     }
+
     function renderStories() {
       const bar = document.getElementById('stories-bar');
       if (!bar) return;
@@ -1480,7 +1453,6 @@
       await loadAll();
     }
 
-    // タグ切り替え
     document.querySelectorAll('.tag-btn').forEach(btn => {
       if (btn.dataset.tag) {
         btn.addEventListener('click', () => {
@@ -1492,7 +1464,6 @@
       }
     });
 
-    // 検索・発見ページ
     let swipeIndex = 0;
     function renderDiscover() {
       const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
@@ -1565,14 +1536,11 @@
       const candidates = users.filter(u => u.id !== currentUid && !isBlockedWith(u.id) && !myFollowIds().includes(u.id));
       if (!candidates.length) return;
       const u = candidates[swipeIndex % candidates.length];
-      if (dir === 'like') {
-        await followUser(u.id);
-      }
+      if (dir === 'like') await followUser(u.id);
       swipeIndex++;
       renderSwipeStack();
     }
 
-    // DM & 通話機能
     function renderDMThreads() {
       const threadsEl = document.getElementById('dm-threads');
       if (!threadsEl) return;
@@ -1635,7 +1603,6 @@
       renderChatMessages();
     }
 
-    // WebRTC 通話機能
     let pc = null, localStream = null, callChannel = null, isMuted = false;
     const rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 
@@ -1713,7 +1680,6 @@
       document.getElementById('mute-btn').classList.remove('active');
     }
 
-    // プロフィール関連
     function renderProfile() {
       const u = getUser(viewingUid);
       const card = document.getElementById('profile-card');
@@ -1832,7 +1798,6 @@
       openModal('follow-modal');
     }
 
-    // ストーリー閲覧
     async function submitStory() {
       const text = document.getElementById('st-text').value.trim();
       const fileInput = document.getElementById('st-file');
@@ -1891,11 +1856,8 @@
       `).join('') || '<div class="empty-state">通知はまだありません</div>';
     }
 
-    function openPostModal(postId) {
-      // 投稿の詳細や個別表示のモーダルも必要に応じて拡張可能ですが、現状はホーム等で確認できます
-    }
+    function openPostModal(postId) {}
 
-    // 初期化と自動同期
     renderAuIcons();
     if (currentUid) {
       const lastTab = localStorage.getItem('looop_last_tab');
@@ -1911,7 +1873,6 @@
       if (lastTab && lastTab !== 'home') switchTab(lastTab);
     });
 
-    // 定期バックグラウンド同期（5秒ごと）
     setInterval(() => {
       if (currentUid) loadAll();
     }, 5000);
