@@ -958,7 +958,196 @@ let rooms = [];
     let roomMembers = {}; // uid -> { uid, name, icon, color, x, y, msg, msgUntil }
     let myPos = { x: 50, y: 50 }; // %で管理（スマホでもPCでも同じ位置になる）
 
+    let activeRoom = null;
+    let roomChannel = null;
+    let roomMembers = {}; // uid -> { uid, name, icon, color, x, y, msg, msgUntil }
+    let myPos = { x: 50, y: 50 };
+
     function enterRoom(roomId) {
+      const r = rooms.find(x => x.id === roomId);
+      if (!r) return;
+      activeRoom = r;
+      const me = getMe();
+      if (!me) return;
+
+      myPos = { x: 35 + Math.random() * 30, y: 40 + Math.random() * 25 };
+
+      const themeIcons = { cafe: '☕', night: '🌙', park: '🌳', game: '🎮' };
+      document.getElementById('rv-title').textContent = `${themeIcons[r.theme] || '🏠'} ${r.name}`;
+      const stage = document.getElementById('room-stage');
+      stage.style.background = r.bg_color || '#1e293b';
+
+      roomMembers = {};
+      roomMembers[currentUid] = {
+        uid: currentUid,
+        name: me.name,
+        icon: me.icon,
+        color: me.color,
+        x: myPos.x,
+        y: myPos.y,
+        msg: '',
+        msgUntil: 0
+      };
+
+      document.getElementById('room-view-modal').style.display = 'flex';
+      renderRoomAvatars();
+
+      if (roomChannel) {
+        sb.removeChannel(roomChannel);
+        roomChannel = null;
+      }
+      roomChannel = sb.channel(`looop_room_${roomId}`, {
+        config: { presence: { key: currentUid }, broadcast: { self: false } }
+      });
+
+      roomChannel
+        .on('presence', { event: 'sync' }, () => {
+          const state = roomChannel.presenceState();
+          const newMembers = {};
+          Object.keys(state).forEach(key => {
+            const p = state[key][0];
+            if (!p) return;
+            const prev = roomMembers[p.uid];
+            newMembers[p.uid] = {
+              uid: p.uid,
+              name: p.name,
+              icon: p.icon,
+              color: p.color,
+              x: p.x ?? 50,
+              y: p.y ?? 50,
+              msg: prev && prev.msgUntil > Date.now() ? prev.msg : '',
+              msgUntil: prev ? prev.msgUntil : 0
+            };
+          });
+          if (roomMembers[currentUid]) newMembers[currentUid] = roomMembers[currentUid];
+          roomMembers = newMembers;
+          renderRoomAvatars();
+        })
+        .on('broadcast', { event: 'move' }, ({ payload }) => {
+          if (!payload || !payload.uid) return;
+          if (!roomMembers[payload.uid]) {
+            roomMembers[payload.uid] = { ...payload, msg: '', msgUntil: 0 };
+          } else {
+            roomMembers[payload.uid].x = payload.x;
+            roomMembers[payload.uid].y = payload.y;
+          }
+          renderRoomAvatars();
+        })
+        .on('broadcast', { event: 'chat' }, ({ payload }) => {
+          if (!payload || !payload.uid) return;
+          if (roomMembers[payload.uid]) {
+            roomMembers[payload.uid].msg = payload.msg;
+            roomMembers[payload.uid].msgUntil = Date.now() + 6000;
+            renderRoomAvatars();
+            setTimeout(() => renderRoomAvatars(), 6100);
+          }
+        })
+        .subscribe(async status => {
+          if (status === 'SUBSCRIBED') {
+            await roomChannel.track({
+              uid: currentUid,
+              name: me.name,
+              icon: me.icon,
+              color: me.color,
+              x: myPos.x,
+              y: myPos.y
+            });
+          }
+        });
+    }
+
+    function leaveRoom() {
+      if (roomChannel) {
+        sb.removeChannel(roomChannel);
+        roomChannel = null;
+      }
+      activeRoom = null;
+      roomMembers = {};
+      document.getElementById('room-view-modal').style.display = 'none';
+    }
+
+    function renderRoomAvatars() {
+      const box = document.getElementById('room-avatars');
+      const countEl = document.getElementById('rv-count');
+      if (!box) return;
+      const list = Object.values(roomMembers);
+      if (countEl) countEl.textContent = `${list.length}人参加中`;
+
+      const now = Date.now();
+      box.innerHTML = list.map(m => {
+        const showMsg = m.msg && m.msgUntil > now;
+        const isMe = m.uid === currentUid;
+        return `
+          <div style="position:absolute; left:${m.x}%; top:${m.y}%; transform:translate(-50%, -50%); transition:left 0.28s ease-out, top 0.28s ease-out; display:flex; flex-direction:column; align-items:center; pointer-events:none; z-index:${isMe ? 10 : 5};">
+            ${showMsg ? `<div style="background:#fff; color:#0f172a; font-size:12px; font-weight:bold; padding:4px 10px; border-radius:12px; margin-bottom:5px; white-space:nowrap; max-width:180px; overflow:hidden; text-overflow:ellipsis; box-shadow:0 4px 12px rgba(0,0,0,0.3);">${esc(m.msg)}</div>` : ''}
+            <div style="width:46px; height:46px; border-radius:50%; background:${m.color || '#6366f1'}; display:flex; align-items:center; justify-content:center; font-size:22px; overflow:hidden; border:3px solid ${isMe ? '#38bdf8' : '#fff'}; box-shadow:0 4px 12px rgba(0,0,0,0.35);">
+              ${renderIconInner(m.icon)}
+            </div>
+            <div style="font-size:11px; font-weight:bold; color:#fff; background:rgba(0,0,0,0.55); padding:1px 7px; border-radius:999px; margin-top:3px; white-space:nowrap;">${esc(m.name)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateMyPosition(nx, ny) {
+      if (!activeRoom || !roomMembers[currentUid]) return;
+      myPos.x = Math.max(8, Math.min(92, nx));
+      myPos.y = Math.max(14, Math.min(90, ny));
+      roomMembers[currentUid].x = myPos.x;
+      roomMembers[currentUid].y = myPos.y;
+      renderRoomAvatars();
+      if (roomChannel) {
+        roomChannel.send({
+          type: 'broadcast',
+          event: 'move',
+          payload: { uid: currentUid, name: roomMembers[currentUid].name, icon: roomMembers[currentUid].icon, color: roomMembers[currentUid].color, x: myPos.x, y: myPos.y }
+        });
+      }
+    }
+
+    function moveMyAvatarByClick(e) {
+      const stage = document.getElementById('room-stage');
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / rect.width) * 100;
+      const ny = ((e.clientY - rect.top) / rect.height) * 100;
+      updateMyPosition(nx, ny);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (!activeRoom) return;
+      if (document.activeElement && document.activeElement.id === 'room-chat-input') return;
+      const step = 4;
+      if (e.key === 'ArrowUp' || e.key === 'w') updateMyPosition(myPos.x, myPos.y - step);
+      if (e.key === 'ArrowDown' || e.key === 's') updateMyPosition(myPos.x, myPos.y + step);
+      if (e.key === 'ArrowLeft' || e.key === 'a') updateMyPosition(myPos.x - step, myPos.y);
+      if (e.key === 'ArrowRight' || e.key === 'd') updateMyPosition(myPos.x + step, myPos.y);
+    });
+
+    function sendRoomChat(e) {
+      e.preventDefault();
+      const inp = document.getElementById('room-chat-input');
+      const txt = inp.value.trim();
+      if (!txt || !activeRoom) return;
+      if (isUnsafeText(txt)) {
+        alert('🛡️ 危険な言葉や個人情報が含まれているため送信をブロックしました');
+        return;
+      }
+      inp.value = '';
+      if (roomMembers[currentUid]) {
+        roomMembers[currentUid].msg = txt;
+        roomMembers[currentUid].msgUntil = Date.now() + 6000;
+        renderRoomAvatars();
+        setTimeout(() => renderRoomAvatars(), 6100);
+      }
+      if (roomChannel) {
+        roomChannel.send({
+          type: 'broadcast',
+          event: 'chat',
+          payload: { uid: currentUid, msg: txt }
+        });
+      }
+    }
       const r = rooms.find(x => x.id === roomId);
       if (!r) return;
       activeRoom = r;
