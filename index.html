@@ -1353,8 +1353,9 @@ async function toggleBlock(uid) {
       </article>`;
     }
 
-    function renderFeed() {
-      const list = currentTag === 'すべて' ? posts : posts.filter(p => p.tag === currentTag);
+   function renderFeed() {
+      const list = (currentTag === 'すべて' ? posts : posts.filter(p => p.tag === currentTag))
+        .filter(p => !isBlockedWith(p.uid));
       document.getElementById('feed').innerHTML = list.length ? list.map(postHtml).join('')
         : `<div class="empty-state"><div class="emoji">✨</div><h3>最初の1コマを投稿しよう！</h3><p>まだ投稿がありません。<br>下の「＋」ボタンから今日の1枚をシェアしてね。</p></div>`;
     }
