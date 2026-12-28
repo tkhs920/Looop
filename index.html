@@ -2089,7 +2089,63 @@
       renderSwipe();
     }
 
-    // ===== プチゲーム =====
+   // ===== プチゲーム & ランキング =====
+    let currentRankTab = 'react';
+
+    async function saveGameScore(game, score) {
+      if (!currentUid) return;
+      await sb.from('game_scores').insert({ game, uid: currentUid, score });
+      loadGameRankings();
+    }
+
+    function showRankTab(game, btn) {
+      currentRankTab = game;
+      if (btn) {
+        btn.parentElement.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      loadGameRankings();
+    }
+
+    async function loadGameRankings() {
+      const box = document.getElementById('game-rank-list');
+      if (!box) return;
+      const asc = (currentRankTab === 'react' || currentRankTab === 'timer');
+      const { data, error } = await sb.from('game_scores')
+        .select('*')
+        .eq('game', currentRankTab)
+        .order('score', { ascending: asc })
+        .limit(50);
+
+      if (error || !data || !data.length) {
+        box.innerHTML = `<div class="sub" style="text-align:center; padding:12px;">まだ記録がありません。一番乗りを目指そう！</div>`;
+        return;
+      }
+      // 1人あたりのベストスコアだけ残す
+      const seen = new Set();
+      const top = [];
+      for (const row of data) {
+        if (seen.has(row.uid)) continue;
+        seen.add(row.uid);
+        top.push(row);
+        if (top.length >= 10) break;
+      }
+      const unitMap = { react: 'ms', tap: '回', timer: '秒ズレ', math: '問' };
+      const medal = i => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}位`;
+      box.innerHTML = top.map((r, i) => {
+        const u = getUser(r.uid);
+        const name = u ? esc(u.name) : 'ユーザー';
+        const val = currentRankTab === 'timer' ? Number(r.score).toFixed(2) : r.score;
+        return `<div style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; background:var(--soft); border-radius:12px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <strong style="min-width:34px;">${medal(i)}</strong>
+            <span>${name}</span>
+          </div>
+          <strong>${val} ${unitMap[currentRankTab] || ''}</strong>
+        </div>`;
+      }).join('');
+    }
+
     // 1. 反射神経テスト
     let reactState = 'idle', reactTimer = null, reactStartTime = 0;
     function handleReactClick() {
@@ -2100,13 +2156,12 @@
         box.className = 'react-box wait';
         box.textContent = '緑になるまで待って…';
         res.textContent = '';
-        const delay = 1500 + Math.random() * 2500;
         reactTimer = setTimeout(() => {
           reactState = 'go';
           reactStartTime = performance.now();
           box.className = 'react-box go';
           box.textContent = '今だ！タップ！';
-        }, delay);
+        }, 1500 + Math.random() * 2500);
       } else if (reactState === 'wait') {
         clearTimeout(reactTimer);
         reactState = 'done';
@@ -2118,10 +2173,11 @@
         reactState = 'done';
         box.className = 'react-box';
         box.textContent = `${ms} ms！（タップでリトライ）`;
+        saveGameScore('react', ms);
         const best = parseInt(localStorage.getItem('looop_react_best') || '99999', 10);
         if (ms < best) {
           localStorage.setItem('looop_react_best', String(ms));
-          res.textContent = `🎉 自己ベスト更新！ ${ms} ms`;
+          res.textContent = `🎉 自己ベスト更新！ ${ms} ms（ランキング送信済）`;
         } else {
           res.textContent = `記録: ${ms} ms（ベスト: ${best} ms）`;
         }
@@ -2150,10 +2206,11 @@
             clearInterval(tapInterval);
             tapRunning = false;
             btn.textContent = 'もう1回スタート！';
+            saveGameScore('tap', tapCount);
             const best = parseInt(localStorage.getItem('looop_tap_best') || '0', 10);
             if (tapCount > best) {
               localStorage.setItem('looop_tap_best', String(tapCount));
-              bestEl.textContent = `🎉 自己ベスト更新！ ${tapCount} 回`;
+              bestEl.textContent = `🎉 自己ベスト更新！ ${tapCount} 回（ランキング送信済）`;
             } else {
               bestEl.textContent = `記録: ${tapCount} 回（ベスト: ${best} 回）`;
             }
@@ -2165,16 +2222,88 @@
       }
     }
 
-    // 3. ミニじゃんけん
+    // 3. 10秒ぴったり止め
+    let timerRunning = false, timerStart = 0, timerLoop = null;
+    function handleTimerClick() {
+      const disp = document.getElementById('timer-display');
+      const btn = document.getElementById('timer-btn');
+      const res = document.getElementById('timer-result');
+      if (!timerRunning) {
+        timerRunning = true;
+        timerStart = performance.now();
+        btn.textContent = '10秒だと思ったらストップ！';
+        res.textContent = '';
+        timerLoop = setInterval(() => {
+          const sec = (performance.now() - timerStart) / 1000;
+          disp.textContent = sec < 3 ? `${sec.toFixed(2)}秒` : '??.??秒';
+        }, 40);
+      } else {
+        timerRunning = false;
+        clearInterval(timerLoop);
+        const sec = (performance.now() - timerStart) / 1000;
+        const diff = Math.abs(sec - 10);
+        disp.textContent = `${sec.toFixed(2)}秒`;
+        btn.textContent = 'もう1回スタート！';
+        res.textContent = `誤差 ${diff.toFixed(2)}秒！（ランキング送信済）`;
+        saveGameScore('timer', Number(diff.toFixed(2)));
+      }
+    }
+
+    // 4. 瞬間暗算チャレンジ
+    let mathRunning = false, mathScore = 0, mathAnswer = 0, mathEndTime = 0, mathTick = null;
+    function startMathGame() {
+      mathRunning = true;
+      mathScore = 0;
+      mathEndTime = Date.now() + 20000;
+      document.getElementById('math-result').textContent = '';
+      nextMathQ();
+      clearInterval(mathTick);
+      mathTick = setInterval(() => {
+        const left = Math.max(0, (mathEndTime - Date.now()) / 1000);
+        const tEl = document.getElementById('math-time');
+        if (tEl) tEl.textContent = left.toFixed(1);
+        if (left <= 0) {
+          clearInterval(mathTick);
+          mathRunning = false;
+          document.getElementById('math-area').innerHTML = `<button class="btn-pri" style="width:100%; padding:12px; font-size:14px;" onclick="startMathGame()">もう1回スタート！</button>`;
+          document.getElementById('math-result').textContent = `終了！記録: ${mathScore} 問正解！（ランキング送信済）`;
+          saveGameScore('math', mathScore);
+        }
+      }, 100);
+    }
+    function nextMathQ() {
+      const a = 2 + Math.floor(Math.random() * 18);
+      const b = 1 + Math.floor(Math.random() * 15);
+      const isPlus = Math.random() > 0.4;
+      mathAnswer = isPlus ? a + b : Math.max(a, b) - Math.min(a, b);
+      const qText = isPlus ? `${a} + ${b} = ?` : `${Math.max(a, b)} - ${Math.min(a, b)} = ?`;
+      const choices = new Set([mathAnswer]);
+      while (choices.size < 4) {
+        const fake = Math.max(0, mathAnswer + Math.floor(Math.random() * 9) - 4);
+        choices.add(fake);
+      }
+      const arr = Array.from(choices).sort(() => Math.random() - 0.5);
+      document.getElementById('math-area').innerHTML = `
+        <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; margin-bottom:6px;">
+          <span>正解: ${mathScore}問</span><span>残り: <span id="math-time">20.0</span>秒</span>
+        </div>
+        <div style="font-size:28px; font-weight:900; margin:8px 0;">${qText}</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          ${arr.map(v => `<button class="btn-sub" style="padding:12px; font-size:18px; font-weight:800;" onclick="answerMath(${v})">${v}</button>`).join('')}
+        </div>`;
+    }
+    function answerMath(val) {
+      if (!mathRunning) return;
+      if (val === mathAnswer) mathScore++;
+      nextMathQ();
+    }
+
+    // 5. ミニじゃんけん
     function playRPS(myHand) {
       const hands = ['✊', '✌️', '✋'];
       const cpu = hands[Math.floor(Math.random() * 3)];
       let result = 'あいこ！';
-      if (
-        (myHand === '✊' && cpu === '✌️') ||
-        (myHand === '✌️' && cpu === '✋') ||
-        (myHand === '✋' && cpu === '✊')
-      ) {
+      if ((myHand === '✊' && cpu === '✌️') || (myHand === '✌️' && cpu === '✋') || (myHand === '✋' && cpu === '✊')) {
         result = 'あなたの勝ち！🎉';
       } else if (myHand !== cpu) {
         result = 'あなたの負け…😢';
