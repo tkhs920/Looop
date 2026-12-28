@@ -323,6 +323,83 @@
     .call-btn.mute { background: rgba(255,255,255,0.18); }
     .call-btn.end { background: #ef4444; }
     .call-btn.ans { background: #10b981; }
+
+    /* ===== スワイプ（見つけるカード） ===== */
+    .swipe-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      height: 410px;
+      margin: 10px auto 14px;
+      touch-action: pan-y;
+    }
+    .swipe-card {
+      position: absolute;
+      inset: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      user-select: none;
+      cursor: grab;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .swipe-card:active { cursor: grabbing; }
+    .swipe-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 54px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+    .swipe-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .swipe-name { font-size: 20px; font-weight: 800; }
+    .swipe-bio { font-size: 13px; color: var(--sub); line-height: 1.5; max-width: 260px; }
+    .swipe-badge {
+      position: absolute;
+      top: 18px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s;
+    }
+    .swipe-badge.like { left: 16px; background: #10b981; color: #fff; }
+    .swipe-badge.skip { right: 16px; background: #ef4444; color: #fff; }
+    .swipe-actions {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-bottom: 18px;
+    }
+    .swipe-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .swipe-btn.like { color: #10b981; }
+    .swipe-btn.skip { color: #ef4444; }
   </style>
 </head>
 <body>
@@ -394,6 +471,13 @@
 
     <section id="page-discover" class="page">
       <input class="search-input" id="search-input" placeholder="🔍 ユーザー名・キーワード・タグで検索…" oninput="renderDiscover()" />
+      <div id="swipe-section" style="margin-bottom:14px;">
+        <div class="swipe-wrap" id="swipe-stack"></div>
+        <div class="swipe-actions" id="swipe-actions">
+          <button class="swipe-btn skip" onclick="swipeAction('skip')" title="スキップ">✕</button>
+          <button class="swipe-btn like" onclick="swipeAction('like')" title="フォロー（いいね）">♥</button>
+        </div>
+      </div>
       <h3 style="font-size:13px;color:var(--sub);margin-bottom:8px;">おすすめ・ユーザー</h3>
       <div id="user-list"></div>
       <h3 style="font-size:13px;color:var(--sub);margin:14px 0 8px;">投稿</h3>
@@ -1060,6 +1144,8 @@
           ${imgs.length > 1 ? `<span class="multi-badge">❏ ${imgs.length}</span>` : ''}
         </div>`;
       }).join('');
+
+      renderSwipe();
     }
 
     function setProfTab(t) { profTab = t; renderProfile(); }
@@ -1416,17 +1502,123 @@
       if (aud) aud.srcObject = null;
     }
 
+    // ===== スワイプ機能 =====
+    let swipeSkipped = JSON.parse(localStorage.getItem('looop_swipe_skip') || '[]');
+    let swipeQueue = [];
+
+    function renderSwipe() {
+      const stack = document.getElementById('swipe-stack');
+      const actions = document.getElementById('swipe-actions');
+      if (!stack) return;
+
+      const fl = myFollowIds();
+      swipeQueue = users.filter(u => u.id !== currentUid && !fl.includes(u.id) && !swipeSkipped.includes(u.id));
+
+      if (!swipeQueue.length) {
+        stack.innerHTML = `<div class="empty-state" style="height:100%;display:flex;flex-direction:column;justify-content:center;"><div class="emoji">✨</div>みんなチェックしたよ！<br><button class="btn-sub" style="margin-top:12px;" onclick="resetSwipe()">スキップをリセット</button></div>`;
+        if (actions) actions.style.display = 'none';
+        return;
+      }
+      if (actions) actions.style.display = 'flex';
+
+      const topCards = swipeQueue.slice(0, 2).reverse();
+      stack.innerHTML = topCards.map((u, idx) => {
+        const isTop = idx === topCards.length - 1;
+        const scale = isTop ? 1 : 0.96;
+        const ty = isTop ? 0 : 10;
+        return `
+          <div class="swipe-card" data-uid="${u.id}" style="transform:scale(${scale}) translateY(${ty}px); z-index:${idx + 1};">
+            <div class="swipe-badge like">LIKE ♥</div>
+            <div class="swipe-badge skip">SKIP ✕</div>
+            <div class="swipe-avatar" style="background:${u.color};">${renderIconInner(u.icon)}</div>
+            <div class="swipe-name">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div>
+            <div class="swipe-bio">${esc(u.bio || 'よろしくお願いします！')}</div>
+          </div>
+        `;
+      }).join('');
+
+      const topCard = stack.querySelector('.swipe-card:last-child');
+      if (topCard) attachSwipeEvents(topCard, swipeQueue[0].id);
+    }
+
+    function attachSwipeEvents(card, uid) {
+      let startX = 0, currentX = 0, dragging = false;
+      const likeBadge = card.querySelector('.swipe-badge.like');
+      const skipBadge = card.querySelector('.swipe-badge.skip');
+
+      const onStart = (x) => {
+        startX = x;
+        dragging = true;
+        card.style.transition = 'none';
+      };
+      const onMove = (x) => {
+        if (!dragging) return;
+        currentX = x - startX;
+        card.style.transform = `translateX(${currentX}px) rotate(${currentX * 0.05}deg)`;
+        if (likeBadge) likeBadge.style.opacity = currentX > 20 ? Math.min(currentX / 80, 1) : 0;
+        if (skipBadge) skipBadge.style.opacity = currentX < -20 ? Math.min(-currentX / 80, 1) : 0;
+      };
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        card.style.transition = 'transform 0.25s ease, opacity 0.25s ease';
+        if (currentX > 90) {
+          swipeCardOut(card, 'like', uid);
+        } else if (currentX < -90) {
+          swipeCardOut(card, 'skip', uid);
+        } else {
+          card.style.transform = 'translateX(0) rotate(0)';
+          if (likeBadge) likeBadge.style.opacity = 0;
+          if (skipBadge) skipBadge.style.opacity = 0;
+        }
+        currentX = 0;
+      };
+
+      card.addEventListener('touchstart', e => onStart(e.touches[0].clientX), { passive: true });
+      card.addEventListener('touchmove', e => onMove(e.touches[0].clientX), { passive: true });
+      card.addEventListener('touchend', onEnd);
+      card.addEventListener('mousedown', e => onStart(e.clientX));
+      window.addEventListener('mousemove', e => onMove(e.clientX));
+      window.addEventListener('mouseup', onEnd);
+    }
+
+    async function swipeCardOut(card, type, uid) {
+      const dir = type === 'like' ? 1 : -1;
+      card.style.transform = `translateX(${dir * 420}px) rotate(${dir * 20}deg)`;
+      card.style.opacity = '0';
+
+      if (type === 'like') {
+        await toggleFollow(uid);
+      } else {
+        swipeSkipped.push(uid);
+        localStorage.setItem('looop_swipe_skip', JSON.stringify(swipeSkipped));
+      }
+      setTimeout(renderSwipe, 220);
+    }
+
+    function swipeAction(type) {
+      const topCard = document.querySelector('#swipe-stack .swipe-card:last-child');
+      if (!topCard || !swipeQueue.length) return;
+      swipeCardOut(topCard, type, swipeQueue[0].id);
+    }
+
+    function resetSwipe() {
+      swipeSkipped = [];
+      localStorage.removeItem('looop_swipe_skip');
+      renderSwipe();
+    }
+
     setInterval(() => {
       if (!currentUid) return;
       if (activeChatUid) renderChat();
       loadAll();
     }, 5000);
 
-   renderAuIcons();
-   loadAll();
-   if ('serviceWorker' in navigator) {
-     navigator.serviceWorker.register('./sw.js').catch(() => {});
-   }
-     </script>
-   </body>
-   </html>
+    renderAuIcons();
+    loadAll();
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
