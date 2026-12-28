@@ -512,14 +512,28 @@
 
     <!-- プチゲームページ -->
     <section id="page-games" class="page">
-      <h2 style="font-size:17px; margin-bottom:12px;">🎮 プチゲーム</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="font-size:17px;">🎮 プチゲーム & ランキング</h2>
+        <button class="btn-sub" onclick="loadGameRankings()" style="font-size:11px; padding:6px 10px;">🔄 更新</button>
+      </div>
+
+      <div class="game-card">
+        <div class="game-title">🏆 みんなのランキング</div>
+        <div class="tags" style="margin-top:6px;">
+          <button class="tag-btn active" onclick="showRankTab('react', this)">⚡ 反射</button>
+          <button class="tag-btn" onclick="showRankTab('tap', this)">👆 連打</button>
+          <button class="tag-btn" onclick="showRankTab('timer', this)">🎯 10秒</button>
+          <button class="tag-btn" onclick="showRankTab('math', this)">🔢 暗算</button>
+        </div>
+        <div id="game-rank-list" style="display:flex; flex-direction:column; gap:6px; font-size:13px;">
+          <div class="sub" style="text-align:center; padding:12px;">読み込み中…</div>
+        </div>
+      </div>
 
       <div class="game-card">
         <div class="game-title">⚡ 反射神経テスト</div>
-        <div class="sub">枠が<strong>緑色</strong>に変わったらすぐタップ！</div>
-        <div id="react-box" class="react-box" onclick="handleReactClick()">
-          タップしてスタート
-        </div>
+        <div class="sub">枠が<strong>緑色</strong>に変わったらすぐタップ！（小さいほどスゴい）</div>
+        <div id="react-box" class="react-box" onclick="handleReactClick()">タップしてスタート</div>
         <div id="react-result" class="sub" style="margin-top:8px; text-align:center; font-weight:700;"></div>
       </div>
 
@@ -532,6 +546,23 @@
         </div>
         <button id="tap-btn" class="tap-btn" onclick="handleTapClick()">スタート！</button>
         <div id="tap-best" class="sub" style="margin-top:8px; text-align:center;"></div>
+      </div>
+
+      <div class="game-card">
+        <div class="game-title">🎯 10秒ぴったり止め</div>
+        <div class="sub">スタートから<strong>10.00秒</strong>ちょうどでストップ！（誤差が小さいほど上位）</div>
+        <div id="timer-display" style="font-size:32px; font-weight:900; text-align:center; margin:12px 0; font-variant-numeric:tabular-nums;">0.00秒</div>
+        <button id="timer-btn" class="btn-pri" style="width:100%; padding:12px; font-size:14px;" onclick="handleTimerClick()">スタート！</button>
+        <div id="timer-result" class="sub" style="margin-top:8px; text-align:center; font-weight:700;"></div>
+      </div>
+
+      <div class="game-card">
+        <div class="game-title">🔢 瞬間暗算チャレンジ（20秒）</div>
+        <div class="sub">20秒間で何問正解できるかな？</div>
+        <div id="math-area" style="text-align:center; margin-top:10px;">
+          <button class="btn-pri" style="width:100%; padding:12px; font-size:14px;" onclick="startMathGame()">スタート！</button>
+        </div>
+        <div id="math-result" class="sub" style="margin-top:8px; text-align:center; font-weight:700;"></div>
       </div>
 
       <div class="game-card">
