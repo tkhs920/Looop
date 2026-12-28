@@ -1251,7 +1251,10 @@ function openBlockList() {
         ${isMe ? `<button class="prof-tab ${profTab === 'saved' ? 'active' : ''}" onclick="setProfTab('saved')">🔖 保存済み</button>` : ''}`;
 
       const list = profTab === 'saved' ? savedPosts : myPosts;
-      document.getElementById('profile-grid').innerHTML = list.length
+      const showBlockedMsg = !isMe && isBlockedWith(u.id);
+      document.getElementById('profile-grid').innerHTML = showBlockedMsg
+        ? `<div class="sub" style="grid-column:1/-1;text-align:center;padding:24px;">ブロック中のため投稿は表示されません</div>`
+        : list.length
         ? list.map(p => {
           const imgs = parsePostImages(p.img);
           return `<div class="grid-cell" onclick="switchTab('home')">
