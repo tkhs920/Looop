@@ -823,15 +823,16 @@ async function toggleBlock(uid) {
     const mySaveIds = () => saves.filter(s => s.uid === currentUid).map(s => s.post_id);
     const dmKey = (a, b) => [a, b].sort().join('__');
 
-    async function loadAll() {
-      const [uRes, pRes, sRes, fRes, svRes, nRes, dRes] = await Promise.all([
+   async function loadAll() {
+      const [uRes, pRes, sRes, fRes, svRes, nRes, dRes, bRes] = await Promise.all([
         sb.from('users').select('*').order('created_at', { ascending: true }),
         sb.from('posts').select('*').order('created_at', { ascending: false }),
         sb.from('stories').select('*').order('created_at', { ascending: false }),
         sb.from('follows').select('*'),
         sb.from('saves').select('*'),
         sb.from('notifs').select('*').order('created_at', { ascending: false }),
-        sb.from('dms').select('*').order('created_at', { ascending: false }).limit(200)
+        sb.from('dms').select('*').order('created_at', { ascending: false }).limit(200),
+        sb.from('blocks').select('*')
       ]);
       users = uRes.data || [];
       posts = pRes.data || [];
@@ -840,6 +841,7 @@ async function toggleBlock(uid) {
       saves = svRes.data || [];
       notifs = nRes.data || [];
       allDms = dRes.data || [];
+      blocks = bRes.data || [];
 
       if (currentUid && !users.some(u => u.id === currentUid)) {
         currentUid = '';
