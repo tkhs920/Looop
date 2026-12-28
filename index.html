@@ -1349,14 +1349,21 @@
     }
 
     function switchTab(tab) {
+      if (!document.getElementById(`page-${tab}`)) tab = 'home';
+      localStorage.setItem('looop_last_tab', tab);
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById(`page-${tab}`).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-     if (tab === 'home') { renderStories(); renderHomeRec(); renderFeed(); }
+      if (tab === 'home') { renderStories(); renderHomeRec(); renderFeed(); }
       if (tab === 'discover') renderDiscover();
+      if (tab === 'rooms') renderRooms();
       if (tab === 'games') loadGameRankings();
       if (tab === 'notif') { document.getElementById('notif-dot').style.display = 'none'; renderNotifs(); }
       if (tab === 'dm') { closeChat(); renderDMThreads(); }
+      if (tab === 'profile') {
+        if (!viewingUid) viewingUid = currentUid;
+        renderProfile();
+      }
     }
     function openProfile(uid) { viewingUid = uid; profTab = 'posts'; switchTab('profile'); renderProfile(); }
 
