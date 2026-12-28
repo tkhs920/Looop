@@ -1823,9 +1823,11 @@
         await sb.from('posts').delete().eq('id', id); await loadAll();
       }
     }
-    document.querySelectorAll('.tag-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#tag-bar .tag-btn').forEach(b => b.addEventListener('click', () => {
       currentTag = b.dataset.tag;
-      document.querySelectorAll('.tag-btn').forEach(x => x.classList.toggle('active', x === b));
+      document.querySelectorAll('#tag-bar .tag-btn').forEach(x => x.classList.toggle('active', x === b));
+      renderFeed();
+    }));
       renderFeed();
     }));
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
