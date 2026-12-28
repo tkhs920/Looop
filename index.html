@@ -544,7 +544,28 @@
     <button class="nav-btn" data-tab="dm" onclick="switchTab('dm')"><span class="ico">💬</span><span>DM</span></button>
     <button class="nav-btn" data-tab="profile" onclick="openProfile(currentUid)"><span class="ico">😊</span><span>自分</span></button>
   </nav>
-
+<div id="room-create-modal" class="modal">
+    <div class="modal-card">
+      <h2 style="font-size:17px; margin-bottom:10px;">新しいルームを作る（最大3個）</h2>
+      <div class="field">
+        <label>部屋の名前</label>
+        <input type="text" id="new-room-name" placeholder="例：放課後おしゃべり部屋" maxlength="20" />
+      </div>
+      <div class="field">
+        <label>テーマ（雰囲気）</label>
+        <select id="new-room-theme">
+          <option value="cafe">☕ カフェ風</option>
+          <option value="night">🌙 夜の屋上</option>
+          <option value="park">🌳 放課後の公園</option>
+          <option value="game">🎮 ゲーム部屋</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn-sub" onclick="closeModals()">やめる</button>
+        <button class="btn-pri" onclick="createRoom()">作成する</button>
+      </div>
+    </div>
+  </div>
   <div id="post-modal" class="modal">
     <div class="modal-card">
       <h2 style="font-size:17px;margin-bottom:10px;">今日の1コマを投稿</h2>
