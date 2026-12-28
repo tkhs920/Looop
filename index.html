@@ -144,7 +144,6 @@
     .story-inner { width: 100%; height: 100%; border-radius: 50%; background: var(--bg); padding: 2px; display: flex; align-items: center; justify-content: center; }
     .story-avatar { width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #fff; overflow: hidden; }
     .story-name { font-size: 11px; color: var(--text); font-weight: 600; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
     /* フォローのおすすめ（横スクロール） */
     .rec-section { margin-bottom: 12px; }
     .rec-title { font-size: 12px; font-weight: 800; color: var(--sub); margin: 0 2px 8px; display: flex; justify-content: space-between; align-items: center; }
@@ -274,12 +273,12 @@
       display: flex; justify-content: space-around; align-items: center;
       padding: 8px 0 calc(10px + env(safe-area-inset-bottom));
     }
-    .nav-btn { background: none; border: none; color: var(--sub); font-size: 10px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 52px; }
-    .nav-btn .ico { font-size: 21px; }
+    .nav-btn { background: none; border: none; color: var(--sub); font-size: 10px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; }
+    .nav-btn .ico { font-size: 20px; }
     .nav-btn.active { color: var(--accent); }
     .nav-plus {
-      background: var(--grad); color: #fff; border: none; width: 48px; height: 48px;
-      border-radius: 16px; font-size: 25px; font-weight: 700; cursor: pointer;
+      background: var(--grad); color: #fff; border: none; width: 46px; height: 46px;
+      border-radius: 16px; font-size: 24px; font-weight: 700; cursor: pointer;
       box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
     }
 
@@ -324,81 +323,59 @@
     .call-btn.ans { background: #10b981; }
 
     /* ===== スワイプ（見つけるカード） ===== */
-    .swipe-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 360px;
-      height: 410px;
-      margin: 10px auto 14px;
-      touch-action: pan-y;
-    }
+    .swipe-wrap { position: relative; width: 100%; max-width: 360px; height: 410px; margin: 10px auto 14px; touch-action: pan-y; }
     .swipe-card {
-      position: absolute;
-      inset: 0;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      box-shadow: var(--shadow);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 10px;
-      user-select: none;
-      cursor: grab;
+      position: absolute; inset: 0; background: var(--card); border: 1px solid var(--border);
+      border-radius: 22px; box-shadow: var(--shadow); padding: 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 10px; user-select: none; cursor: grab;
       transition: transform 0.25s ease, opacity 0.25s ease;
     }
     .swipe-card:active { cursor: grabbing; }
     .swipe-avatar {
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 54px;
-      overflow: hidden;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 54px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.12);
     }
     .swipe-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .swipe-name { font-size: 20px; font-weight: 800; }
     .swipe-bio { font-size: 13px; color: var(--sub); line-height: 1.5; max-width: 260px; }
     .swipe-badge {
-      position: absolute;
-      top: 18px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-weight: 900;
-      font-size: 14px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.15s;
+      position: absolute; top: 18px; padding: 6px 14px; border-radius: 999px;
+      font-weight: 900; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity 0.15s;
     }
     .swipe-badge.like { left: 16px; background: #10b981; color: #fff; }
     .swipe-badge.skip { right: 16px; background: #ef4444; color: #fff; }
-    .swipe-actions {
-      display: flex;
-      justify-content: center;
-      gap: 24px;
-      margin-bottom: 18px;
-    }
+    .swipe-actions { display: flex; justify-content: center; gap: 24px; margin-bottom: 18px; }
     .swipe-btn {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--card);
-      font-size: 24px;
-      cursor: pointer;
-      box-shadow: var(--shadow);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 58px; height: 58px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--card); font-size: 24px; cursor: pointer; box-shadow: var(--shadow);
+      display: flex; align-items: center; justify-content: center;
     }
     .swipe-btn.like { color: #10b981; }
     .swipe-btn.skip { color: #ef4444; }
+
+    /* ===== プチゲーム用CSS ===== */
+    .game-card { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .game-title { font-size: 16px; font-weight: 900; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .react-box {
+      height: 150px; border-radius: 18px; background: #334155; color: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 900; cursor: pointer; user-select: none; margin-top: 10px;
+      transition: background 0.15s;
+    }
+    .react-box.wait { background: #ef4444; }
+    .react-box.go { background: #10b981; }
+    .tap-btn {
+      width: 100%; height: 110px; border-radius: 18px; border: none; background: var(--grad);
+      color: #fff; font-size: 24px; font-weight: 900; cursor: pointer; margin-top: 10px;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+    }
+    .tap-btn:active { transform: scale(0.97); }
+    .rps-row { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+    .rps-btn {
+      flex: 1; padding: 14px 0; border-radius: 16px; border: 1px solid var(--border);
+      background: var(--soft); font-size: 28px; cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -519,6 +496,7 @@
       <div class="prof-tabs" id="prof-tabs"></div>
       <div class="grid-3" id="profile-grid"></div>
     </section>
+
     <section id="page-rooms" class="page">
       <div class="card" style="padding:16px; margin-bottom:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -531,19 +509,56 @@
       </div>
       <div id="rooms-list" style="display:flex; flex-direction:column; gap:10px;"></div>
     </section>
+
+    <!-- プチゲームページ -->
+    <section id="page-games" class="page">
+      <h2 style="font-size:17px; margin-bottom:12px;">🎮 プチゲーム</h2>
+
+      <div class="game-card">
+        <div class="game-title">⚡ 反射神経テスト</div>
+        <div class="sub">枠が<strong>緑色</strong>に変わったらすぐタップ！</div>
+        <div id="react-box" class="react-box" onclick="handleReactClick()">
+          タップしてスタート
+        </div>
+        <div id="react-result" class="sub" style="margin-top:8px; text-align:center; font-weight:700;"></div>
+      </div>
+
+      <div class="game-card">
+        <div class="game-title">👆 10秒早押し連打チャレンジ</div>
+        <div class="sub">制限時間10秒で何回タップできるかな？</div>
+        <div style="display:flex; justify-content:space-between; margin-top:8px; font-weight:800;">
+          <span>回数: <span id="tap-count">0</span>回</span>
+          <span>残り: <span id="tap-time">10.0</span>秒</span>
+        </div>
+        <button id="tap-btn" class="tap-btn" onclick="handleTapClick()">スタート！</button>
+        <div id="tap-best" class="sub" style="margin-top:8px; text-align:center;"></div>
+      </div>
+
+      <div class="game-card">
+        <div class="game-title">✊✌️✋ ミニじゃんけん</div>
+        <div class="sub">コンピューターと勝負！</div>
+        <div class="rps-row">
+          <button class="rps-btn" onclick="playRPS('✊')">✊</button>
+          <button class="rps-btn" onclick="playRPS('✌️')">✌️</button>
+          <button class="rps-btn" onclick="playRPS('✋')">✋</button>
+        </div>
+        <div id="rps-result" style="margin-top:12px; text-align:center; font-weight:800; font-size:14px;">手を選んでね！</div>
+      </div>
+    </section>
   </div>
 
   <nav>
     <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span><span>ホーム</span></button>
     <button class="nav-btn" data-tab="discover" onclick="switchTab('discover')"><span class="ico">🔍</span><span>さがす</span></button>
-    <button class="nav-btn" data-tab="rooms" onclick="switchTab('rooms'); renderRooms();"><span class="ico">🏠</span><span>ルーム</span></button>
+    <button class="nav-btn" data-tab="rooms" onclick="switchTab('rooms'); renderRooms();"><span class="ico">🛋️</span><span>ルーム</span></button>
     <button class="nav-plus" onclick="openModal('post-modal')">+</button>
+    <button class="nav-btn" data-tab="games" onclick="switchTab('games')"><span class="ico">🎮</span><span>ゲーム</span></button>
     <button class="nav-btn" data-tab="dm" onclick="switchTab('dm')"><span class="ico">💬</span><span>DM</span></button>
     <button class="nav-btn" data-tab="profile" onclick="openProfile(currentUid)"><span class="ico">😊</span><span>自分</span></button>
   </nav>
-<div id="room-view-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.95); flex-direction:column; align-items:center; justify-content:flex-start;">
+  <div id="room-view-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.95); flex-direction:column; align-items:center; justify-content:flex-start;">
     <div style="width:100%; height:100%; height:100dvh; max-width:600px; display:flex; flex-direction:column; background:#0f172a; color:#fff; overflow:hidden;">
-      <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:rgba(15,23,42,0.95); border-bottom:1px solid rgba(255,255,255,0.1);">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:calc(12px + env(safe-area-inset-top)) 16px 12px; background:rgba(15,23,42,0.95); border-bottom:1px solid rgba(255,255,255,0.1); flex-shrink:0;">
         <div>
           <div id="rv-title" style="font-weight:bold; font-size:15px;">ルーム</div>
           <div id="rv-count" style="font-size:11px; color:#94a3b8;">1人参加中</div>
@@ -551,17 +566,18 @@
         <button class="btn-sub" onclick="leaveRoom()">退出する</button>
       </div>
       <div id="room-stage" onclick="moveMyAvatarByClick(event)" style="flex:1; position:relative; overflow:hidden; cursor:pointer; touch-action:none; background:#1e293b;">
-        <div id="room-hint" style="position:absolute; top:10px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.45); color:#e2e8f0; font-size:11px; padding:4px 12px; border-radius:999px; pointer-events:none; white-space:nowrap;">
+        <div id="room-hint" style="position:absolute; top:10px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.45); color:#e2e8f0; font-size:11px; padding:4px 12px; border-radius:999px; pointer-events:none; white-space:nowrap; z-index:20;">
           画面をタップ（または矢印キー）で移動！
         </div>
         <div id="room-avatars"></div>
       </div>
-      <form onsubmit="sendRoomChat(event)" style="display:flex; gap:8px; padding:10px 12px; background:#0f172a; border-top:1px solid rgba(255,255,255,0.1);">
+      <form onsubmit="sendRoomChat(event)" style="display:flex; gap:8px; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); background:#0f172a; border-top:1px solid rgba(255,255,255,0.1); flex-shrink:0;">
         <input id="room-chat-input" type="text" placeholder="ひとこと話す（頭上にフキダシが出ます）" maxlength="40" style="flex:1; border-radius:999px; border:1px solid #334155; background:#1e293b; color:#fff; padding:10px 14px; font-size:14px; outline:none;" />
         <button type="submit" class="btn-pri">送信</button>
       </form>
     </div>
   </div>
+
   <div id="room-create-modal" class="modal">
     <div class="modal-card">
       <h2 style="font-size:17px; margin-bottom:10px;">新しいルームを作る（最大3個）</h2>
@@ -584,6 +600,7 @@
       </div>
     </div>
   </div>
+
   <div id="post-modal" class="modal">
     <div class="modal-card">
       <h2 style="font-size:17px;margin-bottom:10px;">今日の1コマを投稿</h2>
@@ -980,7 +997,6 @@
       document.getElementById('room-view-modal').style.display = 'flex';
       renderRoomAvatars();
 
-      // Realtimeチャンネル接続
       if (roomChannel) {
         sb.removeChannel(roomChannel);
         roomChannel = null;
@@ -1104,7 +1120,6 @@
       updateMyPosition(nx, ny);
     }
 
-    // PC用：矢印キー・WASDで移動
     window.addEventListener('keydown', (e) => {
       if (!activeRoom) return;
       if (document.activeElement && document.activeElement.id === 'room-chat-input') return;
@@ -1165,7 +1180,6 @@
 
     const mySaveIds = () => saves.filter(s => s.uid === currentUid).map(s => s.post_id);
     const dmKey = (a, b) => [a, b].sort().join('__');
-
     async function loadAll() {
       const [uRes, pRes, sRes, fRes, svRes, nRes, dRes, bRes] = await Promise.all([
         sb.from('users').select('*').order('created_at', { ascending: true }),
@@ -1921,7 +1935,6 @@
       const aud = document.getElementById('remote-audio');
       if (aud) aud.srcObject = null;
     }
-
     // ===== スワイプ機能 =====
     let swipeSkipped = JSON.parse(localStorage.getItem('looop_swipe_skip') || '[]');
     let swipeQueue = [];
@@ -2028,6 +2041,100 @@
       renderSwipe();
     }
 
+    // ===== プチゲーム =====
+    // 1. 反射神経テスト
+    let reactState = 'idle', reactTimer = null, reactStartTime = 0;
+    function handleReactClick() {
+      const box = document.getElementById('react-box');
+      const res = document.getElementById('react-result');
+      if (reactState === 'idle' || reactState === 'done') {
+        reactState = 'wait';
+        box.className = 'react-box wait';
+        box.textContent = '緑になるまで待って…';
+        res.textContent = '';
+        const delay = 1500 + Math.random() * 2500;
+        reactTimer = setTimeout(() => {
+          reactState = 'go';
+          reactStartTime = performance.now();
+          box.className = 'react-box go';
+          box.textContent = '今だ！タップ！';
+        }, delay);
+      } else if (reactState === 'wait') {
+        clearTimeout(reactTimer);
+        reactState = 'done';
+        box.className = 'react-box';
+        box.textContent = 'フライング！もう1回タップ';
+        res.textContent = '早すぎたよ！';
+      } else if (reactState === 'go') {
+        const ms = Math.round(performance.now() - reactStartTime);
+        reactState = 'done';
+        box.className = 'react-box';
+        box.textContent = `${ms} ms！（タップでリトライ）`;
+        const best = parseInt(localStorage.getItem('looop_react_best') || '99999', 10);
+        if (ms < best) {
+          localStorage.setItem('looop_react_best', String(ms));
+          res.textContent = `🎉 自己ベスト更新！ ${ms} ms`;
+        } else {
+          res.textContent = `記録: ${ms} ms（ベスト: ${best} ms）`;
+        }
+      }
+    }
+
+    // 2. 10秒早押し連打チャレンジ
+    let tapRunning = false, tapCount = 0, tapInterval = null, tapEndTime = 0;
+    function handleTapClick() {
+      const btn = document.getElementById('tap-btn');
+      const countEl = document.getElementById('tap-count');
+      const timeEl = document.getElementById('tap-time');
+      const bestEl = document.getElementById('tap-best');
+
+      if (!tapRunning) {
+        tapRunning = true;
+        tapCount = 1;
+        tapEndTime = Date.now() + 10000;
+        countEl.textContent = '1';
+        btn.textContent = '連打しろー！';
+        clearInterval(tapInterval);
+        tapInterval = setInterval(() => {
+          const left = Math.max(0, (tapEndTime - Date.now()) / 1000);
+          timeEl.textContent = left.toFixed(1);
+          if (left <= 0) {
+            clearInterval(tapInterval);
+            tapRunning = false;
+            btn.textContent = 'もう1回スタート！';
+            const best = parseInt(localStorage.getItem('looop_tap_best') || '0', 10);
+            if (tapCount > best) {
+              localStorage.setItem('looop_tap_best', String(tapCount));
+              bestEl.textContent = `🎉 自己ベスト更新！ ${tapCount} 回`;
+            } else {
+              bestEl.textContent = `記録: ${tapCount} 回（ベスト: ${best} 回）`;
+            }
+          }
+        }, 50);
+      } else {
+        tapCount++;
+        countEl.textContent = String(tapCount);
+      }
+    }
+
+    // 3. ミニじゃんけん
+    function playRPS(myHand) {
+      const hands = ['✊', '✌️', '✋'];
+      const cpu = hands[Math.floor(Math.random() * 3)];
+      let result = 'あいこ！';
+      if (
+        (myHand === '✊' && cpu === '✌️') ||
+        (myHand === '✌️' && cpu === '✋') ||
+        (myHand === '✋' && cpu === '✊')
+      ) {
+        result = 'あなたの勝ち！🎉';
+      } else if (myHand !== cpu) {
+        result = 'あなたの負け…😢';
+      }
+      document.getElementById('rps-result').textContent = `あなた ${myHand} vs ${cpu} CPU → ${result}`;
+    }
+
+    // ===== 定期更新・初期化 =====
     setInterval(() => {
       if (!currentUid) return;
       if (activeChatUid) renderChat();
