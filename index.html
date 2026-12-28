@@ -2327,7 +2327,14 @@
     }, 5000);
 
     renderAuIcons();
-    loadAll();
+    loadAll().then(() => {
+      if (!currentUid) return;
+      const lastTab = localStorage.getItem('looop_last_tab');
+      if (lastTab && lastTab !== 'home') {
+        if (lastTab === 'profile' && !viewingUid) viewingUid = currentUid;
+        switchTab(lastTab);
+      }
+    });
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
