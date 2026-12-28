@@ -843,7 +843,94 @@ const canContact = uid => {
   if (!isMutualFollow(uid)) return { ok: false, msg: '相互フォローの相手だけDM・通話ができます' };
   return { ok: true };
 };
+let rooms = [];
 
+    async function loadRooms() {
+      const { data, error } = await sb.from('rooms').select('*').order('created_at', { ascending: false });
+      if (!error && data) {
+        rooms = data;
+      }
+    }
+
+    async function renderRooms() {
+      await loadRooms();
+      const myRooms = rooms.filter(r => r.owner_id === currentUid);
+      const countEl = document.getElementById('my-room-count');
+      if (countEl) countEl.textContent = `自分の部屋: ${myRooms.length} / 3`;
+
+      const listEl = document.getElementById('rooms-list');
+      if (!listEl) return;
+
+      if (!rooms.length) {
+        listEl.innerHTML = `<div class="sub" style="text-align:center; padding:24px;">まだ部屋がありません。最初の部屋を作ってみよう！</div>`;
+        return;
+      }
+
+      const themeIcons = { cafe: '☕', night: '🌙', park: '🌳', game: '🎮' };
+      listEl.innerHTML = rooms.map(r => {
+        const owner = users.find(u => u.id === r.owner_id);
+        const ownerName = owner ? owner.name : 'ユーザー';
+        const isOwner = r.owner_id === currentUid;
+        return `
+          <div class="card" style="padding:14px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:bold; font-size:15px;">${themeIcons[r.theme] || '🏠'} ${escapeHtml(r.name)}</div>
+              <div class="sub" style="margin-top:4px;">作成者: ${escapeHtml(ownerName)}</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              ${isOwner ? `<button class="btn-sub" style="color:#f87171;" onclick="deleteRoom(${r.id})">削除</button>` : ''}
+              <button class="btn-pri" onclick="enterRoom(${r.id})">入る</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCreateRoomModal() {
+      const myRooms = rooms.filter(r => r.owner_id === currentUid);
+      if (myRooms.length >= 3) {
+        alert('部屋は1人3個まで作れます！\n新しい部屋を作るには、自分の部屋をどれか1つ削除してください。');
+        return;
+      }
+      document.getElementById('new-room-name').value = '';
+      openModal('room-create-modal');
+    }
+
+    async function createRoom() {
+      const name = document.getElementById('new-room-name').value.trim();
+      const theme = document.getElementById('new-room-theme').value;
+      if (!name) {
+        alert('部屋の名前を入力してください');
+        return;
+      }
+      const bgMap = { cafe: '#2b2118', night: '#0f172a', park: '#14291e', game: '#1e1b4b' };
+      const { error } = await sb.from('rooms').insert({
+        owner_id: currentUid,
+        name,
+        theme,
+        bg_color: bgMap[theme] || '#1e293b'
+      });
+      if (error) {
+        alert('作成エラー: ' + error.message);
+        return;
+      }
+      closeModals();
+      await renderRooms();
+    }
+
+    async function deleteRoom(roomId) {
+      if (!confirm('この部屋を削除しますか？')) return;
+      const { error } = await sb.from('rooms').delete().eq('id', roomId).eq('owner_id', currentUid);
+      if (error) {
+        alert('削除エラー: ' + error.message);
+        return;
+      }
+      await renderRooms();
+    }
+
+    function enterRoom(roomId) {
+      alert('次のステップ（Step 2）で、この部屋の中をアバターで歩けるようになるよ！');
+    }
 async function toggleBlock(uid) {
   if (isBlockedByMe(uid)) {
     const { error } = await sb.from('blocks').delete().eq('blocker_id', currentUid).eq('blocked_id', uid);
