@@ -991,45 +991,14 @@ let rooms = [];
     document.getElementById('room-view-modal').style.display = 'flex';
       renderRoomAvatars();
 
-      // Realtimeチャンネル接続
-      if (roomChannel) {
-        sb.removeChannel(roomChannel);
-        roomChannel = null;
-      }
+      document.getElementById('room-view-modal').style.display = 'flex';
+      renderRoomAvatars();
 
       // Realtimeチャンネル接続
       if (roomChannel) {
         sb.removeChannel(roomChannel);
         roomChannel = null;
       }
-      roomChannel = sb.channel(`looop_room_${roomId}`, {
-        config: { presence: { key: currentUid }, broadcast: { self: false } }
-      });
-
-      roomChannel
-        .on('presence', { event: 'sync' }, () => {
-          const state = roomChannel.presenceState();
-          const newMembers = {};
-          Object.keys(state).forEach(key => {
-            const p = state[key][0];
-            if (!p) return;
-            const prev = roomMembers[p.uid];
-            newMembers[p.uid] = {
-              uid: p.uid,
-              name: p.name,
-              icon: p.icon,
-              color: p.color,
-              x: p.x ?? 50,
-              y: p.y ?? 50,
-              msg: prev && prev.msgUntil > Date.now() ? prev.msg : '',
-              msgUntil: prev ? prev.msgUntil : 0
-            };
-          });
-          // 自分の最新位置はキープ
-          if (roomMembers[currentUid]) newMembers[currentUid] = roomMembers[currentUid];
-          roomMembers = newMembers;
-          renderRoomAvatars();
-        })
         .on('broadcast', { event: 'move' }, ({ payload }) => {
           if (!payload || !payload.uid) return;
           if (!roomMembers[payload.uid]) {
