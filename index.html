@@ -1433,7 +1433,8 @@ async function toggleBlock(uid) {
       callChannel.on('broadcast', { event: 'signal' }, async ({ payload }) => {
         if (!payload || payload.to !== currentUid) return;
         const fromUser = getUser(payload.from);
-        if (payload.type === 'offer') {
+       if (payload.type === 'offer') {
+          if (!isMutualFollow(payload.from) || isBlockedWith(payload.from)) return;
           if (pc) { callChannel.send({ type: 'broadcast', event: 'signal', payload: { to: payload.from, from: currentUid, type: 'busy' } }); return; }
           callTargetUid = payload.from;
           pendingOffer = payload.sdp;
