@@ -1202,7 +1202,7 @@ function openBlockList() {
         </div>`;
       }).join('') : `<div class="sub" style="padding:8px 0;">該当するユーザーはいません</div>`;
 
-      const pList = posts.filter(p => !q || (p.text || '').toLowerCase().includes(q) || (p.tag || '').toLowerCase().includes(q));
+      const pList = posts.filter(p => !isBlockedWith(p.uid) && (!q || (p.text || '').toLowerCase().includes(q) || (p.tag || '').toLowerCase().includes(q)));
       document.getElementById('discover-grid').innerHTML = pList.map(p => {
         const imgs = parsePostImages(p.img);
         return `<div class="grid-cell" onclick="switchTab('home')">
