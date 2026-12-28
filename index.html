@@ -241,7 +241,6 @@
     }
     .grid-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .multi-badge { position: absolute; top: 5px; right: 5px; font-size: 11px; background: rgba(0,0,0,0.6); color: #fff; padding: 2px 5px; border-radius: 6px; }
-
     /* DM一覧（直前メッセージプレビュー） */
     .dm-item {
       display: flex; align-items: center; gap: 11px; background: var(--card);
@@ -536,15 +535,14 @@
 
   <nav>
     <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span><span>ホーム</span></button>
-   <button class="nav-btn" data-tab="discover" onclick="switchTab('discover')"><span class="ico">🔍</span><span>さがす</span></button>
-      <button class="nav-btn" data-tab="rooms" onclick="switchTab('rooms'); renderRooms();"><span class="ico">🏠</span><span>ルーム</span></button>
-      <button class="nav-plus" onclick="openModal('post-modal')">+</button>
+    <button class="nav-btn" data-tab="discover" onclick="switchTab('discover')"><span class="ico">🔍</span><span>さがす</span></button>
+    <button class="nav-btn" data-tab="rooms" onclick="switchTab('rooms'); renderRooms();"><span class="ico">🏠</span><span>ルーム</span></button>
+    <button class="nav-plus" onclick="openModal('post-modal')">+</button>
     <button class="nav-btn" data-tab="dm" onclick="switchTab('dm')"><span class="ico">💬</span><span>DM</span></button>
     <button class="nav-btn" data-tab="profile" onclick="openProfile(currentUid)"><span class="ico">😊</span><span>自分</span></button>
   </nav>
 <div id="room-view-modal" class="modal" style="padding:0; background:rgba(0,0,0,0.92);">
     <div style="width:100%; height:100%; max-width:600px; margin:0 auto; display:flex; flex-direction:column; background:#0f172a; color:#fff;">
-      <!-- 上部ヘッダー -->
       <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:rgba(15,23,42,0.95); border-bottom:1px solid rgba(255,255,255,0.1);">
         <div>
           <div id="rv-title" style="font-weight:bold; font-size:15px;">ルーム</div>
@@ -552,16 +550,12 @@
         </div>
         <button class="btn-sub" onclick="leaveRoom()">退出する</button>
       </div>
-
-      <!-- 2Dフィールド（タップした場所に移動） -->
       <div id="room-stage" onclick="moveMyAvatarByClick(event)" style="flex:1; position:relative; overflow:hidden; cursor:pointer; touch-action:none; background:#1e293b;">
         <div id="room-hint" style="position:absolute; top:10px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.45); color:#e2e8f0; font-size:11px; padding:4px 12px; border-radius:999px; pointer-events:none; white-space:nowrap;">
           画面をタップ（または矢印キー）で移動！
         </div>
         <div id="room-avatars"></div>
       </div>
-
-      <!-- 下部チャット入力 -->
       <form onsubmit="sendRoomChat(event)" style="display:flex; gap:8px; padding:10px 12px; background:#0f172a; border-top:1px solid rgba(255,255,255,0.1);">
         <input id="room-chat-input" type="text" placeholder="ひとこと話す（頭上にフキダシが出ます）" maxlength="40" style="flex:1; border-radius:999px; border:1px solid #334155; background:#1e293b; color:#fff; padding:10px 14px; font-size:14px; outline:none;" />
         <button type="submit" class="btn-pri">送信</button>
@@ -734,7 +728,6 @@
     }
     applyTheme(localStorage.getItem('looop_theme') || 'purple');
 
-    // ===== ブラウザ通知・着信音（PC / Android / iPhone対応） =====
     let ringTimer = null;
     function enableNotifications() {
       if (!('Notification' in window)) {
@@ -809,7 +802,6 @@
     }
     const compressPromise = (file, maxSize) => new Promise(res => compressImage(file, maxSize, res));
 
-    // 複数枚写真対応（単一URLとJSON配列の両方に対応）
     function parsePostImages(imgField) {
       if (!imgField) return [];
       if (typeof imgField === 'string' && imgField.startsWith('[')) {
@@ -853,21 +845,21 @@
     const getMe = () => getUser(currentUid);
     const myFollowIds = () => follows.filter(f => f.follower_id === currentUid).map(f => f.target_id);
     let blocks = [];
-const isBlockedWith = uid => blocks.some(b =>
-  (b.blocker_id === currentUid && b.blocked_id === uid) ||
-  (b.blocker_id === uid && b.blocked_id === currentUid)
-);
-const isBlockedByMe = uid => blocks.some(b => b.blocker_id === currentUid && b.blocked_id === uid);
-const isMutualFollow = uid =>
-  follows.some(f => f.follower_id === currentUid && f.target_id === uid) &&
-  follows.some(f => f.follower_id === uid && f.target_id === currentUid);
+    const isBlockedWith = uid => blocks.some(b =>
+      (b.blocker_id === currentUid && b.blocked_id === uid) ||
+      (b.blocker_id === uid && b.blocked_id === currentUid)
+    );
+    const isBlockedByMe = uid => blocks.some(b => b.blocker_id === currentUid && b.blocked_id === uid);
+    const isMutualFollow = uid =>
+      follows.some(f => f.follower_id === currentUid && f.target_id === uid) &&
+      follows.some(f => f.follower_id === uid && f.target_id === currentUid);
 
-const canContact = uid => {
-  if (isBlockedWith(uid)) return { ok: false, msg: 'ブロック中のため連絡できません' };
-  if (!isMutualFollow(uid)) return { ok: false, msg: '相互フォローの相手だけDM・通話ができます' };
-  return { ok: true };
-};
-let rooms = [];
+    const canContact = uid => {
+      if (isBlockedWith(uid)) return { ok: false, msg: 'ブロック中のため連絡できません' };
+      if (!isMutualFollow(uid)) return { ok: false, msg: '相互フォローの相手だけDM・通話ができます' };
+      return { ok: true };
+    };
+    let rooms = [];
 
     async function loadRooms() {
       const { data, error } = await sb.from('rooms').select('*').order('created_at', { ascending: false });
@@ -953,11 +945,10 @@ let rooms = [];
       await renderRooms();
     }
 
-   let activeRoom = null;
+    let activeRoom = null;
     let roomChannel = null;
-    let roomMembers = {}; // uid -> { uid, name, icon, color, x, y, msg, msgUntil }
+    let roomMembers = {};
     let myPos = { x: 50, y: 50 };
-
     function enterRoom(roomId) {
       const r = rooms.find(x => x.id === roomId);
       if (!r) return;
@@ -1145,33 +1136,34 @@ let rooms = [];
         });
       }
     }
-async function toggleBlock(uid) {
-  if (isBlockedByMe(uid)) {
-    const { error } = await sb.from('blocks').delete().eq('blocker_id', currentUid).eq('blocked_id', uid);
-    if (error) {
-      alert('ブロック解除エラー: ' + error.message);
-      return;
+
+    async function toggleBlock(uid) {
+      if (isBlockedByMe(uid)) {
+        const { error } = await sb.from('blocks').delete().eq('blocker_id', currentUid).eq('blocked_id', uid);
+        if (error) {
+          alert('ブロック解除エラー: ' + error.message);
+          return;
+        }
+        alert('ブロックを解除しました');
+      } else {
+        if (!confirm('このユーザーをブロックしますか？（DM・通話・投稿が表示されなくなります）')) return;
+        const { error } = await sb.from('blocks').insert({ blocker_id: currentUid, blocked_id: uid });
+        if (error) {
+          alert('ブロック保存エラー: ' + error.message);
+          return;
+        }
+        await sb.from('follows').delete().eq('follower_id', currentUid).eq('target_id', uid);
+        await sb.from('follows').delete().eq('follower_id', uid).eq('target_id', currentUid);
+        if (activeChatUid === uid) closeChat();
+        alert('ブロックしました');
+      }
+      await loadAll();
     }
-    alert('ブロックを解除しました');
-  } else {
-    if (!confirm('このユーザーをブロックしますか？（DM・通話・投稿が表示されなくなります）')) return;
-    const { error } = await sb.from('blocks').insert({ blocker_id: currentUid, blocked_id: uid });
-    if (error) {
-      alert('ブロック保存エラー: ' + error.message);
-      return;
-    }
-    // 相互フォローも解除しておくと安心
-    await sb.from('follows').delete().eq('follower_id', currentUid).eq('target_id', uid);
-    await sb.from('follows').delete().eq('follower_id', uid).eq('target_id', currentUid);
-    if (activeChatUid === uid) closeChat();
-    alert('ブロックしました');
-  }
-  await loadAll();
-}
+
     const mySaveIds = () => saves.filter(s => s.uid === currentUid).map(s => s.post_id);
     const dmKey = (a, b) => [a, b].sort().join('__');
 
-   async function loadAll() {
+    async function loadAll() {
       const [uRes, pRes, sRes, fRes, svRes, nRes, dRes, bRes] = await Promise.all([
         sb.from('users').select('*').order('created_at', { ascending: true }),
         sb.from('posts').select('*').order('created_at', { ascending: false }),
@@ -1197,7 +1189,6 @@ async function toggleBlock(uid) {
         document.getElementById('auth-screen').style.display = 'flex';
       }
       if (currentUid) {
-        // 新着通知チェック
         const myNotifs = notifs.filter(n => n.to_uid === currentUid);
         if (myNotifs.length) {
           const newest = myNotifs[0];
@@ -1207,7 +1198,6 @@ async function toggleBlock(uid) {
           }
           lastNotifId = newest.id;
         }
-        // 新着DMチェック
         const myIncomingDms = allDms.filter(m => m.from_uid !== currentUid && m.room && m.room.includes(currentUid));
         if (myIncomingDms.length) {
           const newestDm = myIncomingDms[0];
@@ -1336,7 +1326,6 @@ async function toggleBlock(uid) {
       bar.innerHTML = html;
     }
 
-    // フォローのおすすめ（まだフォローしていないユーザー）
     function renderHomeRec() {
       const sec = document.getElementById('home-rec-section');
       const bar = document.getElementById('home-rec-bar');
@@ -1420,7 +1409,8 @@ async function toggleBlock(uid) {
         : `<div class="sub" style="text-align:center;padding:24px;">まだいません</div>`;
       openModal('follow-modal');
     }
-function openBlockList() {
+
+    function openBlockList() {
       const blockedIds = blocks.filter(b => b.blocker_id === currentUid).map(b => b.blocked_id);
       const listUsers = blockedIds.map(id => getUser(id)).filter(Boolean);
       document.getElementById('follow-modal-title').textContent = `ブロック中 (${listUsers.length})`;
@@ -1451,6 +1441,7 @@ function openBlockList() {
       await loadAll();
       openBlockList();
     }
+
     function renderNotifs() {
       const list = notifs.filter(n => n.to_uid === currentUid);
       document.getElementById('notif-list').innerHTML = list.length
@@ -1513,7 +1504,6 @@ function openBlockList() {
       }
     }
 
-    // DM一覧に「直前のメッセージ内容と時刻」を表示
     function renderDMThreads() {
       const others = users.filter(u => u.id !== currentUid && isMutualFollow(u.id) && !isBlockedWith(u.id));
       document.getElementById('dm-threads').innerHTML = others.length ? others.map(u => {
@@ -1735,7 +1725,7 @@ function openBlockList() {
       </article>`;
     }
 
-   function renderFeed() {
+    function renderFeed() {
       const list = (currentTag === 'すべて' ? posts : posts.filter(p => p.tag === currentTag))
         .filter(p => !isBlockedWith(p.uid));
       document.getElementById('feed').innerHTML = list.length ? list.map(postHtml).join('')
@@ -1820,7 +1810,7 @@ function openBlockList() {
       callChannel.on('broadcast', { event: 'signal' }, async ({ payload }) => {
         if (!payload || payload.to !== currentUid) return;
         const fromUser = getUser(payload.from);
-       if (payload.type === 'offer') {
+        if (payload.type === 'offer') {
           if (!isMutualFollow(payload.from) || isBlockedWith(payload.from)) return;
           if (pc) { callChannel.send({ type: 'broadcast', event: 'signal', payload: { to: payload.from, from: currentUid, type: 'busy' } }); return; }
           callTargetUid = payload.from;
@@ -1868,7 +1858,7 @@ function openBlockList() {
       };
     }
 
-   async function startCall(targetUid) {
+    async function startCall(targetUid) {
       if (!targetUid) return;
       const check = canContact(targetUid);
       if (!check.ok) { alert(check.msg); return; }
