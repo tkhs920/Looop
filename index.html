@@ -1382,7 +1382,19 @@
       const s = stories.find(x => x.id === id); if (!s) return;
       currentStoryId = id;
       const u = getUser(s.uid);
-      document.getElementById('sv-user').textContent = u ? u.name : 'ストーリー';
+      let remainText = '';
+      if (s.created_at) {
+        const diffMs = (new Date(s.created_at).getTime() + 24 * 60 * 60 * 1000) - Date.now();
+        if (diffMs > 0) {
+          const totalMin = Math.floor(diffMs / 60000);
+          const h = Math.floor(totalMin / 60);
+          const m = totalMin % 60;
+          remainText = h > 0 ? `あと${h}時間${m > 0 ? m + '分' : ''}` : `あと${Math.max(1, m)}分`;
+        } else {
+          remainText = 'まもなく削除';
+        }
+      }
+      document.getElementById('sv-user').textContent = `${u ? u.name : 'ストーリー'}${remainText ? ' ・ ' + remainText : ''}`;
       document.getElementById('sv-del-btn').style.display = (s.uid === currentUid) ? 'inline-block' : 'none';
       document.getElementById('sv-body').innerHTML = `${s.img ? `<img src="${s.img}" />` : ''}<div style="font-size:18px;font-weight:700;">${esc(s.text)}</div>`;
       document.getElementById('story-viewer').style.display = 'flex';
