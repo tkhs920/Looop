@@ -988,43 +988,14 @@ let rooms = [];
       renderRoomAvatars();
 
      
-     if (roomChannel) {
-        roomChannel.send({
-          type: 'broadcast',
-          event: 'chat',
-          payload: { uid: currentUid, msg: txt }
-        });
-      }
-    }
-async function toggleBlock(uid) {
-      const r = rooms.find(x => x.id === roomId);
-      if (!r) return;
-      activeRoom = r;
-      const me = getMe();
-      if (!me) return;
-
-      // 初期位置を少しランダムにする
-      myPos = { x: 35 + Math.random() * 30, y: 40 + Math.random() * 25 };
-
-      const themeIcons = { cafe: '☕', night: '🌙', park: '🌳', game: '🎮' };
-      document.getElementById('rv-title').textContent = `${themeIcons[r.theme] || '🏠'} ${r.name}`;
-      const stage = document.getElementById('room-stage');
-      stage.style.background = r.bg_color || '#1e293b';
-
-      roomMembers = {};
-      roomMembers[currentUid] = {
-        uid: currentUid,
-        name: me.name,
-        icon: me.icon,
-        color: me.color,
-        x: myPos.x,
-        y: myPos.y,
-        msg: '',
-        msgUntil: 0
-      };
-
-      document.getElementById('room-view-modal').style.display = 'flex';
+    document.getElementById('room-view-modal').style.display = 'flex';
       renderRoomAvatars();
+
+      // Realtimeチャンネル接続
+      if (roomChannel) {
+        sb.removeChannel(roomChannel);
+        roomChannel = null;
+      }
 
       // Realtimeチャンネル接続
       if (roomChannel) {
