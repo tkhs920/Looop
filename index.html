@@ -1136,7 +1136,7 @@ async function toggleBlock(uid) {
 
     // DM一覧に「直前のメッセージ内容と時刻」を表示
     function renderDMThreads() {
-      const others = users.filter(u => u.id !== currentUid);
+      const others = users.filter(u => u.id !== currentUid && isMutualFollow(u.id) && !isBlockedWith(u.id));
       document.getElementById('dm-threads').innerHTML = others.length ? others.map(u => {
         const room = dmKey(currentUid, u.id);
         const lastMsg = allDms.find(m => m.room === room);
