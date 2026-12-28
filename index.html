@@ -79,6 +79,7 @@
       border-radius: 14px; padding: 9px 12px; margin-bottom: 12px; line-height: 1.55;
     }
     .auth-err { color: var(--danger); font-size: 12px; font-weight: 700; min-height: 18px; margin-bottom: 6px; }
+
     header {
       position: sticky; top: 0; z-index: 30;
       background: var(--header-bg); backdrop-filter: blur(18px);
@@ -350,6 +351,27 @@
       flex: 1; padding: 14px 0; border-radius: 16px; border: 1px solid var(--border);
       background: var(--soft); font-size: 28px; cursor: pointer;
     }
+
+    #call-overlay {
+      position: fixed; inset: 0; z-index: 1000; background: #0f172a; color: #fff;
+      display: none; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: calc(40px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom));
+    }
+    .call-pulse {
+      width: 130px; height: 130px; border-radius: 50%; background: var(--grad);
+      display: flex; align-items: center; justify-content: center; font-size: 60px;
+      box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.5); animation: pulseAnim 1.6s infinite;
+    }
+    @keyframes pulseAnim {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+      70% { transform: scale(1.05); box-shadow: 0 0 0 25px rgba(99, 102, 241, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+    }
+    .call-actions { display: flex; gap: 24px; align-items: center; }
+    .call-btn { width: 68px; height: 68px; border-radius: 50%; border: none; font-size: 28px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .call-btn.end { background: #ef4444; color: #fff; }
+    .call-btn.mute { background: #334155; color: #fff; }
+    .call-btn.mute.active { background: #f59e0b; }
   </style>
 </head>
 <body>
@@ -470,6 +492,7 @@
       <div class="prof-tabs" id="prof-tabs"></div>
       <div class="grid-3" id="profile-grid"></div>
     </section>
+
     <section id="page-rooms" class="page">
       <div class="card" style="padding:16px; margin-bottom:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -628,6 +651,7 @@
       </div>
     </div>
   </div>
+
   <div id="post-modal" class="modal">
     <div class="modal-card">
       <h2 style="font-size:17px;margin-bottom:10px;">今日の1コマを投稿</h2>
@@ -729,6 +753,7 @@
     </div>
     <audio id="remote-audio" autoplay playsinline></audio>
   </div>
+
   <script>
     const SUPABASE_URL = 'https://lyigpntxjfcmciigdzcy.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_04JE86GBpanagXsQHQZV6A_bHp6np9b';
@@ -866,23 +891,16 @@
     let users = [], posts = [], stories = [], follows = [], saves = [], notifs = [], allDms = [], blocks = [];
     let currentUid = localStorage.getItem('looop_online_uid') || '';
     if (currentUid) document.getElementById('auth-screen').style.display = 'none';
-    let createdAccountId = localStorage.getItem('looop_online_created') || '';
     let authMode = 'signup', auIcon = ICONS[0], edIcon = ICONS[0];
     let currentTag = 'すべて', viewingUid = '', profTab = 'posts', activeChatUid = null, editingPostId = null, currentStoryId = null;
-    let carIndex = {}, lastNotifId = null, lastDmId = null, isFirstLoad = true;
+    let carIndex = {}, lastNotifId = null, lastDmId = null;
+    let rooms = [];
 
     const getUser = id => users.find(u => u.id === id);
     const getMe = () => getUser(currentUid);
     const myFollowIds = () => follows.filter(f => f.follower_id === currentUid).map(f => f.target_id);
     const isBlockedWith = uid => blocks.some(b => (b.blocker_id === currentUid && b.blocked_id === uid) || (b.blocker_id === uid && b.blocked_id === currentUid));
-    const isBlockedByMe = uid => blocks.some(b => b.blocker_id === currentUid && b.blocked_id === uid);
     const isMutualFollow = uid => follows.some(f => f.follower_id === currentUid && f.target_id === uid) && follows.some(f => f.follower_id === uid && f.target_id === currentUid);
-    const canContact = uid => {
-      if (isBlockedWith(uid)) return { ok: false, msg: 'ブロック中のため連絡できません' };
-      if (!isMutualFollow(uid)) return { ok: false, msg: '相互フォローの相手だけDM・通話ができます' };
-      return { ok: true };
-    };
-    let rooms = [];
 
     async function loadRooms() {
       const { data, error } = await sb.from('rooms').select('*').order('created_at', { ascending: false });
@@ -1069,7 +1087,6 @@
       btn.classList.add('active');
     }
 
-    // ゲームスコア・グローバルランキング
     async function saveGameScore(game, score) {
       if (!currentUid) return;
       await sb.from('game_scores').insert({ game, uid: currentUid, score });
@@ -1146,7 +1163,7 @@
       } else { tapCount++; countEl.textContent = String(tapCount); }
     }
 
-    // 3. 10秒ぴったり止め
+    // 3. 10秒ぴったり
     let timerRunning = false, timerStart = 0, timerLoop = null;
     function handleTimerClick() {
       const disp = document.getElementById('timer-display'), btn = document.getElementById('timer-btn'), res = document.getElementById('timer-result');
@@ -1205,21 +1222,88 @@
       document.getElementById('rps-result').textContent = `あなた ${myHand} vs ${cpu} CPU → ${result}`;
     }
 
-    // 認証・投稿等の基本処理
+    // 投稿・タイムライン関連
+    async function submitPost() {
+      const text = document.getElementById('post-text').value.trim();
+      const tag = document.getElementById('post-tag').value;
+      const fileInput = document.getElementById('post-file');
+      if (!text && (!fileInput.files || fileInput.files.length === 0)) {
+        alert('写真か文章を入力してください'); return;
+      }
+      if (isUnsafeText(text)) { alert('🛡️ 暴言や個人情報が含まれているため投稿できません'); return; }
+
+      let images = [];
+      if (fileInput.files && fileInput.files.length > 0) {
+        const files = Array.from(fileInput.files).slice(0, 4);
+        for (const f of files) {
+          const compressed = await compressPromise(f, 600);
+          images.push(compressed);
+        }
+      }
+
+      const { error } = await sb.from('posts').insert({
+        uid: currentUid,
+        text,
+        tag,
+        image_url: JSON.stringify(images)
+      });
+      if (error) { alert('投稿エラー: ' + error.message); return; }
+      closeModals();
+      document.getElementById('post-text').value = '';
+      document.getElementById('post-file').value = '';
+      await loadAll();
+    }
+
+    async function deletePost(postId) {
+      if (!confirm('この投稿を削除しますか？')) return;
+      await sb.from('posts').delete().eq('id', postId).eq('uid', currentUid);
+      await loadAll();
+    }
+
+    async function toggleLike(postId) {
+      const existing = saves.find(s => s.post_id === postId && s.uid === currentUid);
+      if (existing) {
+        await sb.from('saves').delete().eq('id', existing.id);
+      } else {
+        await sb.from('saves').insert({ post_id: postId, uid: currentUid });
+      }
+      await loadAll();
+    }
+
+    async function submitComment(postId) {
+      const inp = document.getElementById(`c-inp-${postId}`);
+      if (!inp) return;
+      const text = inp.value.trim();
+      if (!text) return;
+      if (isUnsafeText(text)) { alert('🛡️ 不適切な表現が含まれています'); return; }
+      
+      await sb.from('comments').insert({ post_id: postId, uid: currentUid, text });
+      inp.value = '';
+      await loadAll();
+    }
+
     async function loadAll() {
-      const [uRes, pRes, sRes, fRes, svRes, nRes, dRes, bRes] = await Promise.all([
+      const [uRes, pRes, sRes, fRes, svRes, nRes, dRes, bRes, cRes] = await Promise.all([
         sb.from('users').select('*').order('created_at', { ascending: true }),
         sb.from('posts').select('*').order('created_at', { ascending: false }),
         sb.from('stories').select('*').order('created_at', { ascending: false }),
-        sb.from('follows').select('*'), sb.from('saves').select('*'),
+        sb.from('follows').select('*'),
+        sb.from('saves').select('*'),
         sb.from('notifs').select('*').order('created_at', { ascending: false }),
         sb.from('dms').select('*').order('created_at', { ascending: false }).limit(200),
-        sb.from('blocks').select('*')
+        sb.from('blocks').select('*'),
+        sb.from('comments').select('*').order('created_at', { ascending: true })
       ]);
-      users = uRes.data || []; posts = pRes.data || [];
+      users = uRes.data || [];
+      posts = pRes.data || [];
       const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
       stories = (sRes.data || []).filter(s => !s.created_at || new Date(s.created_at).getTime() > dayAgo);
-      follows = fRes.data || []; saves = svRes.data || []; notifs = nRes.data || []; allDms = dRes.data || []; blocks = bRes.data || [];
+      follows = fRes.data || [];
+      saves = svRes.data || [];
+      notifs = nRes.data || [];
+      allDms = dRes.data || [];
+      blocks = bRes.data || [];
+      window.comments = cRes.data || [];
 
       if (!uRes.error && users.length > 0 && currentUid && !users.some(u => u.id === currentUid)) {
         currentUid = ''; localStorage.removeItem('looop_online_uid');
@@ -1227,8 +1311,9 @@
       }
       if (currentUid) {
         document.getElementById('auth-screen').style.display = 'none';
-        renderStories(); renderHomeRec(); renderFeed();
+        renderStories(); renderHomeRec(); renderFeed(); renderDiscover(); renderNotifs(); renderDMThreads();
         if (document.getElementById('page-games').classList.contains('active')) loadGameRankings();
+        if (document.getElementById('page-profile').classList.contains('active')) renderProfile();
       }
     }
 
@@ -1278,20 +1363,539 @@
     }
     function renderStories() {
       const bar = document.getElementById('stories-bar');
+      if (!bar) return;
       bar.innerHTML = `<div class="story-item" onclick="openModal('story-modal')"><div class="story-ring add"><div class="story-inner"><div class="story-avatar" style="background:var(--soft);">＋</div></div></div><div class="story-name">ストーリー</div></div>` +
         stories.map(s => { const u = getUser(s.uid); if (!u) return ''; return `<div class="story-item" onclick="openStory(${s.id})"><div class="story-ring"><div class="story-inner"><div class="story-avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div></div></div><div class="story-name">${esc(u.name)}</div></div>`; }).join('');
     }
-    function renderHomeRec() {}
-    function renderFeed() {}
-    function renderDiscover() {}
-    function renderProfile() {}
-    function openStory(id) {}
-    function closeStory() {}
-    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
-    function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
-    function renderDMThreads() {}
 
-    // 初期化
+    function renderHomeRec() {
+      const sec = document.getElementById('home-rec-section');
+      const bar = document.getElementById('home-rec-bar');
+      if (!sec || !bar) return;
+      const following = myFollowIds();
+      const recs = users.filter(u => u.id !== currentUid && !following.includes(u.id) && !isBlockedWith(u.id)).slice(0, 8);
+      if (!recs.length) { sec.style.display = 'none'; return; }
+      sec.style.display = 'block';
+      bar.innerHTML = recs.map(u => `
+        <div class="rec-card">
+          <div class="avatar" style="width:48px;height:48px;font-size:22px;background:${u.color};cursor:pointer;" onclick="openProfile('${u.id}')">${renderIconInner(u.icon)}</div>
+          <div class="rec-name" onclick="openProfile('${u.id}')" style="cursor:pointer;">${esc(u.name)}</div>
+          <button class="btn-pri" style="font-size:10px;padding:4px 10px;" onclick="followUser('${u.id}')">フォロー</button>
+        </div>
+      `).join('');
+    }
+
+    async function followUser(uid) {
+      const exists = follows.some(f => f.follower_id === currentUid && f.target_id === uid);
+      if (exists) {
+        await sb.from('follows').delete().eq('follower_id', currentUid).eq('target_id', uid);
+      } else {
+        await sb.from('follows').insert({ follower_id: currentUid, target_id: uid });
+      }
+      await loadAll();
+    }
+
+    function renderFeed() {
+      const feed = document.getElementById('feed');
+      if (!feed) return;
+      const filtered = posts.filter(p => {
+        const u = getUser(p.uid);
+        if (!u || isBlockedWith(p.uid)) return false;
+        if (currentTag !== 'すべて' && p.tag !== currentTag) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        feed.innerHTML = `<div class="empty-state">投稿がまだありません。<br>下の「＋」から最初の1コマを投稿しよう！</div>`;
+        return;
+      }
+
+      feed.innerHTML = filtered.map(p => {
+        const u = getUser(p.uid) || { name: '名無し', icon: '🐱', color: '#6366f1', age: 15 };
+        const imgs = parsePostImages(p.image_url);
+        const liked = saves.some(s => s.post_id === p.id && s.uid === currentUid);
+        const likeCount = saves.filter(s => s.post_id === p.id).length;
+        const comms = (window.comments || []).filter(c => c.post_id === p.id);
+        const cIdx = carIndex[p.id] || 0;
+
+        return `
+          <div class="card">
+            <div class="post-head">
+              <div class="user-row" onclick="openProfile('${u.id}')">
+                <div class="avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
+                <div>
+                  <div class="uname">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div>
+                  <div class="sub">${fmtTime(p.created_at)}</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                ${p.tag ? `<span class="ptag">${esc(p.tag)}</span>` : ''}
+                ${p.uid === currentUid ? `<button class="btn-sub" style="font-size:10px;padding:3px 8px;" onclick="deletePost(${p.id})">削除</button>` : ''}
+              </div>
+            </div>
+            ${imgs.length > 0 ? `
+              <div class="post-media" ondblclick="toggleLike(${p.id})">
+                <div class="carousel-track" id="car-${p.id}" style="transform:translateX(-${cIdx * 100}%)">
+                  ${imgs.map(im => `<img src="${im}" alt="post image" />`).join('')}
+                </div>
+                ${imgs.length > 1 ? `
+                  <button class="car-btn prev" onclick="moveCar(${p.id}, -1, ${imgs.length})">‹</button>
+                  <button class="car-btn next" onclick="moveCar(${p.id}, 1, ${imgs.length})">›</button>
+                  <div class="car-dots">${imgs.map((_, i) => `<div class="car-dot ${i === cIdx ? 'active' : ''}"></div>`).join('')}</div>
+                ` : ''}
+                <div class="heart-pop" id="heart-pop-${p.id}">❤️</div>
+              </div>
+            ` : ''}
+            <div class="post-body">
+              <div class="action-row">
+                <div class="action-left">
+                  <button class="ico-act ${liked ? 'liked' : ''}" onclick="toggleLike(${p.id})">${liked ? '❤️' : '🤍'} <span>${likeCount}</span></button>
+                </div>
+              </div>
+              ${p.text ? `<div class="post-text">${esc(p.text)}</div>` : ''}
+              <div class="comment-list">
+                ${comms.map(c => {
+                  const cu = getUser(c.uid) || { name: '名無し' };
+                  return `<div class="c-row"><span><strong>${esc(cu.name)}</strong>: ${esc(c.text)}</span>${c.uid === currentUid ? `<button class="c-del-btn" onclick="deleteComment(${c.id})">×</button>` : ''}</div>`;
+                }).join('')}
+                <div class="c-form">
+                  <input id="c-inp-${p.id}" placeholder="コメントを追加…" onkeydown="if(event.key==='Enter'){event.preventDefault();submitComment(${p.id});}" />
+                  <button onclick="submitComment(${p.id})">送信</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function moveCar(postId, dir, max) {
+      if (!carIndex[postId]) carIndex[postId] = 0;
+      carIndex[postId] = (carIndex[postId] + dir + max) % max;
+      renderFeed();
+    }
+
+    async function deleteComment(cid) {
+      await sb.from('comments').delete().eq('id', cid).eq('uid', currentUid);
+      await loadAll();
+    }
+
+    // タグ切り替え
+    document.querySelectorAll('.tag-btn').forEach(btn => {
+      if (btn.dataset.tag) {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentTag = btn.dataset.tag;
+          renderFeed();
+        });
+      }
+    });
+
+    // 検索・発見ページ
+    let swipeIndex = 0;
+    function renderDiscover() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const uList = document.getElementById('user-list');
+      const grid = document.getElementById('discover-grid');
+      const swipeSec = document.getElementById('swipe-section');
+
+      if (q) {
+        if (swipeSec) swipeSec.style.display = 'none';
+        const matchUsers = users.filter(u => u.id !== currentUid && !isBlockedWith(u.id) && u.name.toLowerCase().includes(q));
+        uList.innerHTML = matchUsers.map(u => `
+          <div class="user-card" onclick="openProfile('${u.id}')" style="cursor:pointer;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
+              <div><strong>${esc(u.name)}</strong><div class="sub">${u.age}歳 · ${esc(u.bio || '')}</div></div>
+            </div>
+          </div>
+        `).join('') || '<div class="sub" style="text-align:center;padding:12px;">ユーザーが見つかりませんでした</div>';
+      } else {
+        if (swipeSec) swipeSec.style.display = 'block';
+        renderSwipeStack();
+        uList.innerHTML = users.filter(u => u.id !== currentUid && !isBlockedWith(u.id)).slice(0, 5).map(u => `
+          <div class="user-card" onclick="openProfile('${u.id}')" style="cursor:pointer;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
+              <div><strong>${esc(u.name)}</strong><div class="sub">${u.age}歳 · ${esc(u.bio || '')}</div></div>
+            </div>
+            <button class="btn-pri" style="font-size:11px;padding:6px 12px;" onclick="event.stopPropagation();followUser('${u.id}')">${follows.some(f => f.follower_id === currentUid && f.target_id === u.id) ? 'フォロー中' : 'フォロー'}</button>
+          </div>
+        `).join('');
+      }
+
+      const matchPosts = posts.filter(p => {
+        const u = getUser(p.uid);
+        if (!u || isBlockedWith(p.uid)) return false;
+        if (!q) return true;
+        return (p.text && p.text.toLowerCase().includes(q)) || (p.tag && p.tag.toLowerCase().includes(q)) || u.name.toLowerCase().includes(q);
+      });
+      grid.innerHTML = matchPosts.map(p => {
+        const imgs = parsePostImages(p.image_url);
+        const thumb = imgs[0] || '';
+        return `<div class="grid-cell" onclick="openPostModal(${p.id})">
+          ${thumb ? `<img src="${thumb}" alt="thumb" />` : `<div style="font-size:12px;padding:4px;">${esc(p.text || p.tag)}</div>`}
+          ${imgs.length > 1 ? `<div class="multi-badge">📁${imgs.length}</div>` : ''}
+        </div>`;
+      }).join('') || '<div class="sub" style="grid-column:span 3;text-align:center;padding:24px;">投稿がありません</div>';
+    }
+
+    function renderSwipeStack() {
+      const stack = document.getElementById('swipe-stack');
+      if (!stack) return;
+      const candidates = users.filter(u => u.id !== currentUid && !isBlockedWith(u.id) && !myFollowIds().includes(u.id));
+      if (!candidates.length) {
+        stack.innerHTML = `<div class="empty-state">おすすめユーザーはもういません！</div>`;
+        document.getElementById('swipe-actions').style.display = 'none';
+        return;
+      }
+      document.getElementById('swipe-actions').style.display = 'flex';
+      const u = candidates[swipeIndex % candidates.length];
+      stack.innerHTML = `
+        <div class="swipe-card" id="swipe-card-elem">
+          <div class="swipe-avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
+          <div class="swipe-name">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div>
+          <div class="swipe-bio">${esc(u.bio || 'よろしくね！')}</div>
+        </div>
+      `;
+    }
+
+    async function swipeAction(dir) {
+      const candidates = users.filter(u => u.id !== currentUid && !isBlockedWith(u.id) && !myFollowIds().includes(u.id));
+      if (!candidates.length) return;
+      const u = candidates[swipeIndex % candidates.length];
+      if (dir === 'like') {
+        await followUser(u.id);
+      }
+      swipeIndex++;
+      renderSwipeStack();
+    }
+
+    // DM & 通話機能
+    function renderDMThreads() {
+      const threadsEl = document.getElementById('dm-threads');
+      if (!threadsEl) return;
+      const mutuals = users.filter(u => u.id !== currentUid && isMutualFollow(u.id) && !isBlockedWith(u.id));
+      if (!mutuals.length) {
+        threadsEl.innerHTML = `<div class="empty-state">相互フォローの相手がいません。<br>「さがす」から友達を見つけてフォローし合おう！</div>`;
+        return;
+      }
+      threadsEl.innerHTML = mutuals.map(u => {
+        const lastDm = allDms.find(d => (d.sender_id === currentUid && d.receiver_id === u.id) || (d.sender_id === u.id && d.receiver_id === currentUid));
+        return `
+          <div class="dm-item" onclick="openChat('${u.id}')">
+            <div class="avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${esc(u.name)}</strong><span class="dm-time">${lastDm ? fmtTime(lastDm.created_at) : ''}</span></div>
+              <div class="dm-preview">${lastDm ? esc(lastDm.text) : 'メッセージを送信…'}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function openChat(uid) {
+      activeChatUid = uid;
+      const u = getUser(uid);
+      document.getElementById('chat-partner-name').textContent = u ? u.name : 'ユーザー';
+      document.getElementById('dm-list-view').style.display = 'none';
+      document.getElementById('dm-chat-view').style.display = 'block';
+      renderChatMessages();
+    }
+
+    function closeChat() {
+      activeChatUid = null;
+      document.getElementById('dm-chat-view').style.display = 'none';
+      document.getElementById('dm-list-view').style.display = 'block';
+      renderDMThreads();
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById('chat-box');
+      if (!box || !activeChatUid) return;
+      const msgs = allDms.filter(d => (d.sender_id === currentUid && d.receiver_id === activeChatUid) || (d.sender_id === activeChatUid && d.receiver_id === currentUid)).reverse();
+      box.innerHTML = msgs.map(m => `
+        <div class="bubble ${m.sender_id === currentUid ? 'me' : 'other'}">${esc(m.text)}</div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendDM() {
+      const inp = document.getElementById('dm-input');
+      const text = inp.value.trim();
+      if (!text || !activeChatUid) return;
+      const check = canContact(activeChatUid);
+      if (!check.ok) { alert(check.msg); return; }
+      if (isUnsafeText(text)) { alert('🛡️ 個人情報や不適切な言葉が含まれています'); return; }
+
+      await sb.from('dms').insert({ sender_id: currentUid, receiver_id: activeChatUid, text });
+      inp.value = '';
+      await loadAll();
+      renderChatMessages();
+    }
+
+    // WebRTC 通話機能
+    let pc = null, localStream = null, callChannel = null, isMuted = false;
+    const rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+    async function startCall(targetUid) {
+      const check = canContact(targetUid);
+      if (!check.ok) { alert(check.msg); return; }
+      activeChatUid = targetUid;
+      const u = getUser(targetUid);
+      document.getElementById('call-partner').textContent = u ? u.name : 'ユーザー';
+      document.getElementById('call-status').textContent = '発信中…';
+      document.getElementById('call-overlay').style.display = 'flex';
+      startRing();
+
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      } catch (e) {
+        alert('マイクの使用許可が必要です');
+        hangupCall();
+        return;
+      }
+
+      pc = new RTCPeerConnection(rtcConfig);
+      localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+      pc.ontrack = e => { document.getElementById('remote-audio').srcObject = e.streams[0]; };
+
+      callChannel = sb.channel(`looop_call_${[currentUid, targetUid].sort().join('_')}`, { config: { broadcast: { self: false } } });
+      callChannel.on('broadcast', { event: 'signal' }, async ({ payload }) => {
+        if (!payload) return;
+        if (payload.type === 'offer') {
+          await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          callChannel.send({ type: 'broadcast', event: 'signal', payload: { type: 'answer', sdp: answer } });
+        } else if (payload.type === 'answer') {
+          await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+          stopRing();
+          document.getElementById('call-status').textContent = '通話中';
+        } else if (payload.type === 'candidate' && payload.candidate) {
+          try { await pc.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch (e) {}
+        } else if (payload.type === 'hangup') {
+          hangupCall();
+        }
+      }).subscribe(async status => {
+        if (status === 'SUBSCRIBED') {
+          pc.onicecandidate = e => {
+            if (e.candidate) callChannel.send({ type: 'broadcast', event: 'signal', payload: { type: 'candidate', candidate: e.candidate } });
+          };
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          callChannel.send({ type: 'broadcast', event: 'signal', payload: { type: 'offer', sdp: offer } });
+        }
+      });
+    }
+
+    function toggleMute() {
+      if (!localStream) return;
+      isMuted = !isMuted;
+      localStream.getAudioTracks().forEach(t => t.enabled = !isMuted);
+      const btn = document.getElementById('mute-btn');
+      btn.classList.toggle('active', isMuted);
+      btn.textContent = isMuted ? ' M' : '🎤';
+    }
+
+    function hangupCall() {
+      stopRing();
+      if (callChannel) {
+        callChannel.send({ type: 'broadcast', event: 'signal', payload: { type: 'hangup' } });
+        sb.removeChannel(callChannel);
+        callChannel = null;
+      }
+      if (pc) { pc.close(); pc = null; }
+      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+      document.getElementById('call-overlay').style.display = 'none';
+      isMuted = false;
+      document.getElementById('mute-btn').classList.remove('active');
+    }
+
+    // プロフィール関連
+    function renderProfile() {
+      const u = getUser(viewingUid);
+      const card = document.getElementById('profile-card');
+      const tabs = document.getElementById('prof-tabs');
+      const grid = document.getElementById('profile-grid');
+      if (!card || !u) return;
+
+      const isMe = (viewingUid === currentUid);
+      const isF = follows.some(f => f.follower_id === currentUid && f.target_id === viewingUid);
+      const followersCount = follows.filter(f => f.target_id === viewingUid).length;
+      const followingCount = follows.filter(f => f.follower_id === viewingUid).length;
+      const isB = isBlockedByMe(viewingUid);
+
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="avatar lg" style="background:${u.color}">${renderIconInner(u.icon)}</div>
+            <div>
+              <h2 style="font-size:18px;display:flex;align-items:center;gap:6px;">${esc(u.name)} <span class="age-badge">${u.age}歳</span></h2>
+              <div class="sub" style="margin-top:2px;">${esc(u.bio || '')}</div>
+            </div>
+          </div>
+          <div>
+            ${isMe ? `<button class="btn-sub" onclick="openEditProfile()">編集</button>` : `
+              <div style="display:flex;gap:6px;">
+                <button class="${isF ? 'btn-sub' : 'btn-pri'}" style="font-size:11px;padding:6px 12px;" onclick="followUser('${u.id}')">${isF ? 'フォロー中' : 'フォロー'}</button>
+                <button class="btn-danger" style="font-size:11px;padding:6px 10px;" onclick="toggleBlock('${u.id}')">${isB ? '解除' : 'ブロック'}</button>
+              </div>
+            `}
+          </div>
+        </div>
+        <div style="display:flex;gap:16px;margin-top:12px;font-size:13px;">
+          <span style="cursor:pointer;" onclick="openFollowModal('followers', '${u.id}')">フォロワー <strong>${followersCount}</strong></span>
+          <span style="cursor:pointer;" onclick="openFollowModal('following', '${u.id}')">フォロー中 <strong>${followingCount}</strong></span>
+        </div>
+      `;
+
+      tabs.innerHTML = `
+        <button class="prof-tab ${profTab === 'posts' ? 'active' : ''}" onclick="profTab='posts';renderProfile();">投稿</button>
+        <button class="prof-tab ${profTab === 'likes' ? 'active' : ''}" onclick="profTab='likes';renderProfile();">いいね</button>
+      `;
+
+      let targetPosts = [];
+      if (profTab === 'posts') {
+        targetPosts = posts.filter(p => p.uid === viewingUid);
+      } else {
+        const likedIds = saves.filter(s => s.uid === viewingUid).map(s => s.post_id);
+        targetPosts = posts.filter(p => likedIds.includes(p.id));
+      }
+
+      grid.innerHTML = targetPosts.map(p => {
+        const imgs = parsePostImages(p.image_url);
+        const thumb = imgs[0] || '';
+        return `<div class="grid-cell" onclick="openPostModal(${p.id})">
+          ${thumb ? `<img src="${thumb}" alt="thumb" />` : `<div style="font-size:12px;padding:4px;">${esc(p.text || p.tag)}</div>`}
+          ${imgs.length > 1 ? `<div class="multi-badge">📁${imgs.length}</div>` : ''}
+        </div>`;
+      }).join('') || '<div class="sub" style="grid-column:span 3;text-align:center;padding:24px;">投稿がありません</div>';
+    }
+
+    function openEditProfile() {
+      const me = getMe(); if (!me) return;
+      edIcon = me.icon || ICONS[0];
+      document.getElementById('ed-age').value = me.age;
+      document.getElementById('ed-bio').value = me.bio || '';
+      renderEdIcons();
+      openModal('edit-modal');
+    }
+
+    function renderEdIcons() {
+      document.getElementById('ed-icon-preview').innerHTML = renderIconInner(edIcon);
+      document.getElementById('ed-icons').innerHTML = ICONS.map(ic => `<button type="button" class="ic-opt ${ic === edIcon ? 'active' : ''}" onclick="edIcon='${ic}';renderEdIcons();">${ic}</button>`).join('');
+    }
+
+    async function saveProfile() {
+      const age = parseInt(document.getElementById('ed-age').value, 10);
+      const bio = document.getElementById('ed-bio').value.trim();
+      if (isNaN(age) || age < 10 || age > 99) { alert('年齢を正しく入力してね'); return; }
+      if (isUnsafeText(bio)) { alert('🛡️ 不適切な表現が含まれています'); return; }
+
+      await sb.from('users').update({ age, bio, icon: edIcon }).eq('id', currentUid);
+      closeModals();
+      await loadAll();
+    }
+
+    async function toggleBlock(targetUid) {
+      const exists = blocks.some(b => b.blocker_id === currentUid && b.blocked_id === targetUid);
+      if (exists) {
+        await sb.from('blocks').delete().eq('blocker_id', currentUid).eq('blocked_id', targetUid);
+      } else {
+        if (!confirm('このユーザーをブロックしますか？')) return;
+        await sb.from('blocks').insert({ blocker_id: currentUid, blocked_id: targetUid });
+      }
+      await loadAll();
+    }
+
+    function openFollowModal(type, uid) {
+      const modal = document.getElementById('follow-modal');
+      const title = document.getElementById('follow-modal-title');
+      const list = document.getElementById('follow-modal-list');
+      title.textContent = (type === 'followers') ? 'フォロワー一覧' : 'フォロー中一覧';
+      
+      const targetIds = (type === 'followers') 
+        ? follows.filter(f => f.target_id === uid).map(f => f.follower_id)
+        : follows.filter(f => f.follower_id === uid).map(f => f.target_id);
+
+      const matched = users.filter(u => targetIds.includes(u.id));
+      list.innerHTML = matched.map(u => `
+        <div class="user-card" onclick="closeModals();openProfile('${u.id}')" style="cursor:pointer;margin-bottom:6px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
+            <div><strong>${esc(u.name)}</strong><div class="sub">${u.age}歳</div></div>
+          </div>
+        </div>
+      `).join('') || '<div class="sub" style="text-align:center;padding:16px;">ユーザーはいません</div>';
+      openModal('follow-modal');
+    }
+
+    // ストーリー閲覧
+    async function submitStory() {
+      const text = document.getElementById('st-text').value.trim();
+      const fileInput = document.getElementById('st-file');
+      let imageUrl = '';
+      if (fileInput.files && fileInput.files[0]) {
+        imageUrl = await compressPromise(fileInput.files[0], 600);
+      }
+      if (!text && !imageUrl) { alert('写真か文章を入れてね'); return; }
+      if (isUnsafeText(text)) { alert('🛡️ 不適切な表現が含まれています'); return; }
+
+      await sb.from('stories').insert({ uid: currentUid, text, image_url: imageUrl });
+      closeModals();
+      document.getElementById('st-text').value = '';
+      document.getElementById('st-file').value = '';
+      await loadAll();
+    }
+
+    function openStory(id) {
+      const s = stories.find(x => x.id === id); if (!s) return;
+      currentStoryId = id;
+      const u = getUser(s.uid) || { name: 'ユーザー' };
+      document.getElementById('sv-user').textContent = u.name;
+      document.getElementById('sv-body').innerHTML = `
+        ${s.image_url ? `<img src="${s.image_url}" alt="story" />` : ''}
+        ${s.text ? `<div style="font-size:16px;font-weight:bold;">${esc(s.text)}</div>` : ''}
+      `;
+      document.getElementById('sv-del-btn').style.display = (s.uid === currentUid) ? 'block' : 'none';
+      document.getElementById('story-viewer').style.display = 'flex';
+    }
+
+    function closeStory() {
+      document.getElementById('story-viewer').style.display = 'none';
+      currentStoryId = null;
+    }
+
+    async function deleteCurrentStory(e) {
+      e.stopPropagation();
+      if (!currentStoryId) return;
+      await sb.from('stories').delete().eq('id', currentStoryId).eq('uid', currentUid);
+      closeStory();
+      await loadAll();
+    }
+
+    function renderNotifs() {
+      const list = document.getElementById('notif-list');
+      const dot = document.getElementById('notif-dot');
+      if (!list) return;
+      const myNotifs = notifs.filter(n => n.receiver_id === currentUid);
+      if (dot) dot.style.display = myNotifs.some(n => !n.is_read) ? 'block' : 'none';
+
+      list.innerHTML = myNotifs.map(n => `
+        <div class="card" style="padding:12px 14px;margin-bottom:8px;font-size:13px;">
+          <div>${esc(n.content)}</div>
+          <div class="sub" style="margin-top:4px;">${fmtTime(n.created_at)}</div>
+        </div>
+      `).join('') || '<div class="empty-state">通知はまだありません</div>';
+    }
+
+    function openPostModal(postId) {
+      // 投稿の詳細や個別表示のモーダルも必要に応じて拡張可能ですが、現状はホーム等で確認できます
+    }
+
+    // 初期化と自動同期
     renderAuIcons();
     if (currentUid) {
       const lastTab = localStorage.getItem('looop_last_tab');
@@ -1306,6 +1910,11 @@
       const lastTab = localStorage.getItem('looop_last_tab');
       if (lastTab && lastTab !== 'home') switchTab(lastTab);
     });
+
+    // 定期バックグラウンド同期（5秒ごと）
+    setInterval(() => {
+      if (currentUid) loadAll();
+    }, 5000);
   </script>
 </body>
 </html>
