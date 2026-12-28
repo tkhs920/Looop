@@ -1066,11 +1066,12 @@
       box.innerHTML = list.map(m => {
         const showMsg = m.msg && m.msgUntil > now;
         const isMe = m.uid === currentUid;
+        const isImg = m.icon && String(m.icon).startsWith('data:image');
         return `
           <div style="position:absolute; left:${m.x}%; top:${m.y}%; transform:translate(-50%, -50%); transition:left 0.28s ease-out, top 0.28s ease-out; display:flex; flex-direction:column; align-items:center; pointer-events:none; z-index:${isMe ? 10 : 5};">
             ${showMsg ? `<div style="background:#fff; color:#0f172a; font-size:12px; font-weight:bold; padding:4px 10px; border-radius:12px; margin-bottom:5px; white-space:nowrap; max-width:180px; overflow:hidden; text-overflow:ellipsis; box-shadow:0 4px 12px rgba(0,0,0,0.3);">${esc(m.msg)}</div>` : ''}
-            <div style="width:46px; height:46px; border-radius:50%; background:${m.color || '#6366f1'}; display:flex; align-items:center; justify-content:center; font-size:22px; overflow:hidden; border:3px solid ${isMe ? '#38bdf8' : '#fff'}; box-shadow:0 4px 12px rgba(0,0,0,0.35);">
-              ${renderIconInner(m.icon)}
+            <div style="width:48px; height:48px; flex-shrink:0; border-radius:50%; background:${m.color || '#6366f1'}; border:3px solid ${isMe ? '#38bdf8' : '#fff'}; box-shadow:0 4px 12px rgba(0,0,0,0.35); overflow:hidden; position:relative; display:flex; align-items:center; justify-content:center; font-size:24px;">
+              ${isImg ? `<img src="${m.icon}" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block;" />` : esc(m.icon || '🐱')}
             </div>
             <div style="font-size:11px; font-weight:bold; color:#fff; background:rgba(0,0,0,0.55); padding:1px 7px; border-radius:999px; margin-top:3px; white-space:nowrap;">${esc(m.name)}</div>
           </div>
