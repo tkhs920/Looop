@@ -1101,7 +1101,13 @@ function openBlockList() {
     }
 
     async function unblockAndRefresh(uid) {
-      await toggleBlock(uid);
+      const { error } = await sb.from('blocks').delete().eq('blocker_id', currentUid).eq('blocked_id', uid);
+      if (error) {
+        alert('ブロック解除エラー: ' + error.message);
+        return;
+      }
+      alert('ブロックを解除しました');
+      await loadAll();
       openBlockList();
     }
     function renderNotifs() {
