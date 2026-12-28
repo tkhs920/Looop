@@ -807,7 +807,11 @@ const canContact = uid => {
 
 async function toggleBlock(uid) {
   if (isBlockedByMe(uid)) {
-    await sb.from('blocks').delete().eq('blocker_id', currentUid).eq('blocked_id', uid);
+    const { error } = await sb.from('blocks').insert({ blocker_id: currentUid, blocked_id: uid });
+    if (error) {
+      alert('ブロック保存エラー: ' + error.message);
+      return;
+    }
     alert('ブロックを解除しました');
   } else {
     if (!confirm('このユーザーをブロックしますか？（DM・通話・投稿が表示されなくなります）')) return;
