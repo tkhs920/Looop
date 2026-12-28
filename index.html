@@ -1480,8 +1480,10 @@ async function toggleBlock(uid) {
       };
     }
 
-    async function startCall(targetUid) {
+   async function startCall(targetUid) {
       if (!targetUid) return;
+      const check = canContact(targetUid);
+      if (!check.ok) { alert(check.msg); return; }
       const u = getUser(targetUid);
       callTargetUid = targetUid;
       try {
