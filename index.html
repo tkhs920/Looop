@@ -1422,8 +1422,11 @@
       loadAll();
     }, 5000);
 
-    renderAuIcons();
-    loadAll();
-  </script>
-</body>
-</html>
+   renderAuIcons();
+   loadAll();
+   if ('serviceWorker' in navigator) {
+     navigator.serviceWorker.register('./sw.js').catch(() => {});
+   }
+     </script>
+   </body>
+   </html>
