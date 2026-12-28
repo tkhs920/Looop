@@ -1210,7 +1210,11 @@ async function toggleBlock(uid) {
         <div style="font-size:13px;color:var(--sub);margin-bottom:12px;">${esc(u.bio)}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           ${isMe ? `<button class="btn-sub" onclick="openEditProfile()">編集・デザイン</button><button class="btn-danger" onclick="logout()">ログアウト</button><button class="btn-del" onclick="deleteAccount()">アカウント削除</button>`
-          : `<button class="${isF ? 'btn-sub' : 'btn-pri'}" onclick="toggleFollow('${u.id}')">${isF ? 'フォロー中' : 'フォローする'}</button><button class="btn-pri" onclick="openDM('${u.id}')">💬 DM</button><button class="btn-call" onclick="startCall('${u.id}')">📞 通話</button>`}
+         : `${isBlockedByMe(u.id)
+              ? `<button class="btn-danger" onclick="toggleBlock('${u.id}')">ブロック解除</button>`
+              : `<button class="${isF ? 'btn-sub' : 'btn-pri'}" onclick="toggleFollow('${u.id}')">${isF ? 'フォロー中' : 'フォローする'}</button>
+                 ${isMutualFollow(u.id) ? `<button class="btn-pri" onclick="openDM('${u.id}')">💬 DM</button><button class="btn-call" onclick="startCall('${u.id}')">📞 通話</button>` : ''}
+                 <button class="btn-danger" onclick="toggleBlock('${u.id}')">🚫 ブロック</button>`}`}
         </div>`;
 
       document.getElementById('prof-tabs').innerHTML = `
