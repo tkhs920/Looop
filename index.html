@@ -1080,6 +1080,8 @@ async function toggleBlock(uid) {
     }
 
     async function openDM(uid) {
+      const check = canContact(uid);
+      if (!check.ok) { alert(check.msg); return; }
       const u = getUser(uid); if (!u) return;
       switchTab('dm');
       activeChatUid = uid;
