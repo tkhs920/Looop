@@ -5,104 +5,116 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Looop" />
   <meta name="theme-color" content="#6366f1" />
   <title>Looop - 今日の1コマ SNS</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #fafafa;
-      --card: #ffffff;
-      --text: #111827;
-      --sub: #6b7280;
-      --border: #e5e7eb;
-      --soft: #f3f4f6;
-      --grad: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+      --bg: #f6f7fb;
+      --card: rgba(255, 255, 255, 0.92);
+      --text: #0f172a;
+      --sub: #64748b;
+      --border: rgba(15, 23, 42, 0.08);
+      --soft: #eef2f6;
+      --grad: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
       --accent: #6366f1;
       --danger: #ef4444;
-      --header-bg: rgba(255,255,255,0.92);
-      --nav-bg: rgba(255,255,255,0.96);
+      --header-bg: rgba(246, 247, 251, 0.85);
+      --nav-bg: rgba(255, 255, 255, 0.88);
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
     }
     body.dark {
-      --bg: #0f172a;
-      --card: #1e293b;
+      --bg: #0b1120;
+      --card: rgba(30, 41, 59, 0.82);
       --text: #f8fafc;
       --sub: #94a3b8;
-      --border: #334155;
-      --soft: #0f172a;
-      --header-bg: rgba(15,23,42,0.92);
-      --nav-bg: rgba(15,23,42,0.96);
+      --border: rgba(255, 255, 255, 0.09);
+      --soft: #1e293b;
+      --header-bg: rgba(11, 17, 32, 0.82);
+      --nav-bg: rgba(15, 23, 42, 0.88);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; }
     body {
-      background: var(--bg); color: var(--text);
+      background: var(--bg);
+      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
-      padding-bottom: calc(78px + env(safe-area-inset-bottom));
-      transition: background 0.2s, color 0.2s;
+      padding-bottom: calc(86px + env(safe-area-inset-bottom));
+      transition: background 0.25s, color 0.25s;
       overflow-x: hidden;
     }
 
     #auth-screen {
       position: fixed; inset: 0; z-index: 400;
-      background: radial-gradient(circle at top left, #e0e7ff, #fae8ff 45%, #fafafa 100%);
+      background: radial-gradient(circle at 15% 15%, #e0e7ff 0%, #fae8ff 45%, #f6f7fb 100%);
       display: flex; align-items: center; justify-content: center;
       padding: 16px; overflow-y: auto;
     }
     .auth-card {
-      width: min(390px, 100%); background: rgba(255,255,255,0.95);
-      backdrop-filter: blur(14px); border: 1px solid #fff;
-      border-radius: 26px; padding: 24px 20px; color: #111827;
-      box-shadow: 0 20px 50px rgba(99,102,241,0.16);
+      width: min(390px, 100%);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 28px;
+      padding: 26px 22px;
+      color: #0f172a;
+      box-shadow: 0 24px 60px rgba(99, 102, 241, 0.18);
     }
     .auth-logo {
-      font-size: 38px; font-weight: 900; text-align: center; letter-spacing: -1px;
+      font-size: 40px; font-weight: 900; text-align: center; letter-spacing: -1.5px;
       background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .auth-sub { font-size: 12px; color: #6b7280; text-align: center; margin: 4px 0 14px; font-weight: 600; }
-    .auth-tabs { display: flex; background: #f3f4f6; padding: 4px; border-radius: 14px; margin-bottom: 12px; }
+    .auth-sub { font-size: 12px; color: #64748b; text-align: center; margin: 4px 0 16px; font-weight: 600; }
+    .auth-tabs { display: flex; background: #eef2f6; padding: 4px; border-radius: 14px; margin-bottom: 12px; }
     .auth-tab {
-      flex: 1; padding: 8px; border-radius: 10px; border: none; background: transparent;
-      font-weight: 700; font-size: 13px; color: #6b7280; cursor: pointer;
+      flex: 1; padding: 9px; border-radius: 10px; border: none; background: transparent;
+      font-weight: 700; font-size: 13px; color: #64748b; cursor: pointer;
     }
-    .auth-tab.active { background: #fff; color: #111827; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .auth-tab.active { background: #fff; color: #0f172a; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
     .rule-box {
       font-size: 11px; color: #4338ca; background: #eef2ff; border: 1px solid #c7d2fe;
-      border-radius: 12px; padding: 8px 11px; margin-bottom: 12px; line-height: 1.5;
+      border-radius: 14px; padding: 9px 12px; margin-bottom: 12px; line-height: 1.55;
     }
     .auth-err { color: var(--danger); font-size: 12px; font-weight: 700; min-height: 18px; margin-bottom: 6px; }
 
     header {
       position: sticky; top: 0; z-index: 30;
-      background: var(--header-bg); backdrop-filter: blur(12px);
+      background: var(--header-bg); backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
-      padding: calc(10px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
+      padding: calc(10px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
       display: flex; justify-content: space-between; align-items: center;
     }
     .logo {
-      font-size: 24px; font-weight: 900; letter-spacing: -0.5px; cursor: pointer;
+      font-size: 26px; font-weight: 900; letter-spacing: -1px; cursor: pointer;
       background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .head-actions { display: flex; align-items: center; gap: 4px; }
-    .icon-btn { position: relative; background: none; border: none; font-size: 20px; cursor: pointer; padding: 6px; color: var(--text); min-width: 34px; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; }
+    .icon-btn {
+      position: relative; background: none; border: none; font-size: 19px; cursor: pointer;
+      padding: 6px; color: var(--text); min-width: 36px; min-height: 36px;
+      display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
+    }
+    .icon-btn:active { background: var(--soft); }
     .dot-badge {
-      position: absolute; top: 4px; right: 4px; width: 9px; height: 9px;
+      position: absolute; top: 5px; right: 5px; width: 9px; height: 9px;
       border-radius: 50%; background: var(--danger); border: 2px solid var(--card); display: none;
     }
     .online-pill {
-      font-size: 10px; font-weight: 800; color: #15803d; background: #dcfce7;
-      padding: 3px 7px; border-radius: 999px; white-space: nowrap;
+      font-size: 10px; font-weight: 800; color: #10b981; background: rgba(16, 185, 129, 0.14);
+      padding: 4px 8px; border-radius: 999px; white-space: nowrap; margin-right: 2px;
     }
 
     .container { max-width: 540px; margin: 0 auto; padding: 10px 12px; width: 100%; }
     .page { display: none; }
-    .page.active { display: block; animation: fadeIn 0.18s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+    .page.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
     .avatar {
-      width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-      font-size: 17px; color: #fff; flex-shrink: 0; overflow: hidden;
+      width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 17px; color: #fff; flex-shrink: 0; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);
     }
     .avatar.lg { width: 78px; height: 78px; font-size: 38px; }
     .avatar img, .story-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -120,138 +132,160 @@
 
     .stories-wrap {
       display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 12px;
-      border-bottom: 1px solid var(--border); margin-bottom: 12px; scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
+      margin-bottom: 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
     }
     .stories-wrap::-webkit-scrollbar { display: none; }
-    .story-item { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; cursor: pointer; width: 64px; }
+    .story-item { display: flex; flex-direction: column; align-items: center; gap: 5px; flex-shrink: 0; cursor: pointer; width: 66px; }
     .story-ring {
-      width: 60px; height: 60px; border-radius: 50%; padding: 3px; background: var(--grad);
+      width: 62px; height: 62px; border-radius: 50%; padding: 3px; background: var(--grad);
       display: flex; align-items: center; justify-content: center;
     }
     .story-ring.add { background: var(--border); }
-    .story-inner { width: 100%; height: 100%; border-radius: 50%; background: var(--card); padding: 2px; display: flex; align-items: center; justify-content: center; }
+    .story-inner { width: 100%; height: 100%; border-radius: 50%; background: var(--bg); padding: 2px; display: flex; align-items: center; justify-content: center; }
     .story-avatar { width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #fff; overflow: hidden; }
-    .story-name { font-size: 11px; color: var(--text); font-weight: 600; max-width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .story-name { font-size: 11px; color: var(--text); font-weight: 600; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* フォローのおすすめ（横スクロール） */
+    .rec-section { margin-bottom: 12px; }
+    .rec-title { font-size: 12px; font-weight: 800; color: var(--sub); margin: 0 2px 8px; display: flex; justify-content: space-between; align-items: center; }
+    .rec-wrap { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .rec-wrap::-webkit-scrollbar { display: none; }
+    .rec-card {
+      flex-shrink: 0; width: 126px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center;
+      gap: 6px; text-align: center; box-shadow: var(--shadow);
+    }
+    .rec-name { font-size: 12px; font-weight: 800; max-width: 104px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .daily-card {
-      background: var(--grad); color: #fff; border-radius: 18px; padding: 12px 15px;
-      margin-bottom: 10px; box-shadow: 0 8px 20px rgba(124,58,237,0.18);
+      background: var(--grad); color: #fff; border-radius: 22px; padding: 14px 16px;
+      margin-bottom: 12px; box-shadow: 0 12px 28px rgba(99, 102, 241, 0.25);
     }
     .tags { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     .tags::-webkit-scrollbar { display: none; }
     .tag-btn {
       flex-shrink: 0; border: 1px solid var(--border); background: var(--card); color: var(--sub);
-      border-radius: 999px; padding: 6px 13px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .tag-btn.active { background: var(--text); color: var(--card); border-color: var(--text); }
+    .tag-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
 
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      margin-bottom: 14px; overflow: hidden;
+      background: var(--card); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 22px;
+      margin-bottom: 14px; overflow: hidden; box-shadow: var(--shadow);
     }
-    .post-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; }
+    .post-head { display: flex; justify-content: space-between; align-items: center; padding: 11px 13px; }
     .user-row { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-    .uname { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
-    .age-badge { font-size: 10px; font-weight: 700; color: #4f46e5; background: #eef2ff; padding: 2px 7px; border-radius: 999px; }
+    .uname { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 5px; }
+    .age-badge { font-size: 10px; font-weight: 800; color: #6366f1; background: rgba(99, 102, 241, 0.12); padding: 2px 7px; border-radius: 999px; }
     .sub { font-size: 11px; color: var(--sub); }
-    .ptag { font-size: 11px; color: #7c3aed; font-weight: 700; background: #f3e8ff; padding: 3px 9px; border-radius: 999px; }
+    .ptag { font-size: 11px; color: #8b5cf6; font-weight: 800; background: rgba(139, 92, 246, 0.12); padding: 4px 10px; border-radius: 999px; }
 
-    .post-media { position: relative; background: var(--soft); }
-    .post-img { width: 100%; max-height: 460px; object-fit: cover; display: block; }
+    /* 複数枚写真カルーセル */
+    .post-media { position: relative; background: var(--soft); overflow: hidden; }
+    .carousel-track { display: flex; transition: transform 0.28s ease; }
+    .carousel-track img { width: 100%; flex-shrink: 0; max-height: 460px; object-fit: cover; display: block; }
+    .car-btn {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 30px; height: 30px; border-radius: 50%; border: none;
+      background: rgba(15, 23, 42, 0.55); color: #fff; font-size: 16px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .car-btn.prev { left: 8px; }
+    .car-btn.next { right: 8px; }
+    .car-dots {
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 5px; background: rgba(0,0,0,0.32); padding: 4px 8px; border-radius: 999px;
+    }
+    .car-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.45); }
+    .car-dot.active { background: #fff; transform: scale(1.2); }
     .heart-pop {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
       font-size: 76px; opacity: 0; pointer-events: none; transition: 0.3s ease;
     }
     .heart-pop.show { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
 
-    .post-body { padding: 8px 12px 12px; }
+    .post-body { padding: 9px 13px 13px; }
     .action-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
     .action-left { display: flex; gap: 10px; align-items: center; }
     .ico-act { background: none; border: none; font-size: 19px; cursor: pointer; display: flex; align-items: center; gap: 4px; color: var(--text); padding: 4px; }
-    .ico-act span { font-size: 12px; font-weight: 700; }
+    .ico-act span { font-size: 12px; font-weight: 800; }
     .ico-act.liked { color: var(--danger); }
     .post-text { font-size: 13.5px; line-height: 1.5; margin-bottom: 6px; word-break: break-word; }
-    .comment-list { border-top: 1px solid var(--border); padding-top: 6px; margin-top: 6px; display: flex; flex-direction: column; gap: 5px; }
+    .comment-list { border-top: 1px solid var(--border); padding-top: 7px; margin-top: 6px; display: flex; flex-direction: column; gap: 5px; }
     .c-row { font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; word-break: break-word; }
     .c-del-btn { background: none; border: none; font-size: 13px; cursor: pointer; padding: 2px 5px; opacity: 0.7; color: var(--danger); }
-    .c-del-btn:hover { opacity: 1; }
     .c-form { display: flex; gap: 6px; margin-top: 8px; }
     .c-form input { flex: 1; border: 1px solid var(--border); border-radius: 999px; padding: 8px 12px; font-size: 16px; outline: none; background: var(--soft); color: var(--text); }
     .c-form button { border: none; background: none; color: var(--accent); font-weight: 800; font-size: 13px; cursor: pointer; padding: 0 6px; }
 
     .search-input {
-      width: 100%; border: 1px solid var(--border); border-radius: 14px;
-      padding: 10px 14px; font-size: 16px; background: var(--card); color: var(--text); margin-bottom: 12px; outline: none;
+      width: 100%; border: 1px solid var(--border); border-radius: 16px;
+      padding: 11px 14px; font-size: 16px; background: var(--card); color: var(--text); margin-bottom: 12px; outline: none;
     }
     .user-card {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 11px 13px; margin-bottom: 8px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 11px 13px; margin-bottom: 8px;
+      box-shadow: var(--shadow);
     }
 
-    .stat-btn {
-      background: none; border: none; color: var(--text); font-size: 12px; cursor: pointer;
-      padding: 4px 6px; border-radius: 8px;
-    }
-    .stat-btn:hover { background: var(--soft); }
-
+    .stat-btn { background: none; border: none; color: var(--text); font-size: 12px; cursor: pointer; padding: 4px 6px; border-radius: 8px; }
     .prof-tabs { display: flex; border-top: 1px solid var(--border); margin: 12px 0 6px; }
-    .prof-tab {
-      flex: 1; background: none; border: none; border-bottom: 2px solid transparent;
-      padding: 10px; font-size: 13px; font-weight: 700; color: var(--sub); cursor: pointer;
-    }
-    .prof-tab.active { color: var(--text); border-bottom-color: var(--text); }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+    .prof-tab { flex: 1; background: none; border: none; border-bottom: 2px solid transparent; padding: 10px; font-size: 13px; font-weight: 800; color: var(--sub); cursor: pointer; }
+    .prof-tab.active { color: var(--text); border-bottom-color: var(--accent); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
     .grid-cell {
-      aspect-ratio: 1 / 1; background: var(--soft); overflow: hidden; cursor: pointer;
+      aspect-ratio: 1 / 1; background: var(--soft); overflow: hidden; cursor: pointer; border-radius: 8px;
       display: flex; align-items: center; justify-content: center; font-size: 11px; padding: 6px; text-align: center;
-      color: var(--text); font-weight: 600;
+      color: var(--text); font-weight: 600; position: relative;
     }
     .grid-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .multi-badge { position: absolute; top: 5px; right: 5px; font-size: 11px; background: rgba(0,0,0,0.6); color: #fff; padding: 2px 5px; border-radius: 6px; }
 
+    /* DM一覧（直前メッセージプレビュー） */
     .dm-item {
-      display: flex; align-items: center; gap: 10px; background: var(--card);
-      border: 1px solid var(--border); border-radius: 16px; padding: 11px 13px; margin-bottom: 8px; cursor: pointer;
+      display: flex; align-items: center; gap: 11px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 20px; padding: 12px 13px; margin-bottom: 9px; cursor: pointer;
+      box-shadow: var(--shadow);
     }
+    .dm-preview {
+      font-size: 12px; color: var(--sub); white-space: nowrap; overflow: hidden;
+      text-overflow: ellipsis; max-width: 195px; margin-top: 2px;
+    }
+    .dm-time { font-size: 10px; color: var(--sub); white-space: nowrap; }
     .chat-box { display: flex; flex-direction: column; gap: 8px; min-height: 48vh; max-height: 58vh; overflow-y: auto; padding: 8px 2px; -webkit-overflow-scrolling: touch; }
-    .bubble { max-width: 78%; padding: 9px 13px; border-radius: 18px; font-size: 14px; line-height: 1.4; word-break: break-word; }
-    .bubble.me { align-self: flex-end; background: var(--grad); color: #fff; border-bottom-right-radius: 4px; }
-    .bubble.other { align-self: flex-start; background: var(--soft); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .bubble { max-width: 78%; padding: 10px 14px; border-radius: 20px; font-size: 14px; line-height: 1.4; word-break: break-word; }
+    .bubble.me { align-self: flex-end; background: var(--grad); color: #fff; border-bottom-right-radius: 5px; }
+    .bubble.other { align-self: flex-start; background: var(--soft); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 5px; }
     .chat-form { display: flex; gap: 6px; margin-top: 8px; }
-    .chat-form input { flex: 1; border: 1px solid var(--border); border-radius: 999px; padding: 10px 14px; font-size: 16px; outline: none; background: var(--card); color: var(--text); }
+    .chat-form input { flex: 1; border: 1px solid var(--border); border-radius: 999px; padding: 11px 14px; font-size: 16px; outline: none; background: var(--card); color: var(--text); }
 
-    .btn-pri { border: none; background: var(--grad); color: #fff; border-radius: 999px; padding: 9px 16px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-pri { border: none; background: var(--grad); color: #fff; border-radius: 999px; padding: 9px 16px; font-size: 12px; font-weight: 800; cursor: pointer; }
     .btn-sub { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 999px; padding: 9px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .btn-danger { border: 1px solid #fecaca; background: #fef2f2; color: var(--danger); border-radius: 999px; padding: 9px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .btn-del { border: none; background: var(--danger); color: #fff; border-radius: 999px; padding: 9px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .btn-call { border: none; background: #10b981; color: #fff; border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .safe-note { font-size: 11px; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px 11px; margin-bottom: 10px; line-height: 1.45; }
-    .empty-state {
-      text-align: center; padding: 40px 18px; background: var(--card);
-      border: 1.5px dashed var(--border); border-radius: 18px; color: var(--sub);
-    }
-    .empty-state .emoji { font-size: 36px; margin-bottom: 6px; }
-    .empty-state h3 { font-size: 14px; color: var(--text); margin-bottom: 4px; }
-    .empty-state p { font-size: 12px; line-height: 1.5; }
+    .btn-call { border: none; background: #10b981; color: #fff; border-radius: 999px; padding: 8px 13px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .safe-note { font-size: 11px; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 8px 11px; margin-bottom: 10px; line-height: 1.45; }
+    .empty-state { text-align: center; padding: 40px 18px; background: var(--card); border: 1.5px dashed var(--border); border-radius: 20px; color: var(--sub); }
 
     nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      background: var(--nav-bg); backdrop-filter: blur(10px);
+      background: var(--nav-bg); backdrop-filter: blur(18px);
       border-top: 1px solid var(--border);
       display: flex; justify-content: space-around; align-items: center;
-      padding: 7px 0 calc(9px + env(safe-area-inset-bottom));
+      padding: 8px 0 calc(10px + env(safe-area-inset-bottom));
     }
     .nav-btn { background: none; border: none; color: var(--sub); font-size: 10px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 52px; }
     .nav-btn .ico { font-size: 21px; }
     .nav-btn.active { color: var(--accent); }
     .nav-plus {
-      background: var(--grad); color: #fff; border: none; width: 46px; height: 46px;
-      border-radius: 15px; font-size: 24px; font-weight: 700; cursor: pointer;
-      box-shadow: 0 6px 16px rgba(99,102,241,0.32);
+      background: var(--grad); color: #fff; border: none; width: 48px; height: 48px;
+      border-radius: 16px; font-size: 25px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
     }
 
-    .modal { position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,0.52); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; }
-    .modal-card { width: min(440px, 100%); background: var(--card); color: var(--text); border-radius: 22px; padding: 18px; max-height: 88vh; overflow-y: auto; border: 1px solid var(--border); }
+    .modal { position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,0.52); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-card { width: min(440px, 100%); background: var(--card); color: var(--text); border-radius: 24px; padding: 20px; max-height: 88vh; overflow-y: auto; border: 1px solid var(--border); }
     .field { margin-bottom: 11px; }
     .field label { display: block; font-size: 12px; font-weight: 700; color: var(--sub); margin-bottom: 4px; }
     .field input, .field textarea, .field select { width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 16px; outline: none; background: var(--soft); color: var(--text); }
@@ -264,12 +298,13 @@
 
     #story-viewer {
       position: fixed; inset: 0; z-index: 500; background: #0f172a; color: #fff;
-      display: none; flex-direction: column; justify-content: space-between; padding: calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+      display: none; flex-direction: column; justify-content: space-between;
+      padding: calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
     }
     .sv-bar { height: 3px; background: rgba(255,255,255,0.3); border-radius: 2px; overflow: hidden; margin-bottom: 12px; }
     .sv-fill { height: 100%; width: 100%; background: #fff; }
     .sv-content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
-    .sv-content img { max-width: 100%; max-height: 62vh; border-radius: 16px; }
+    .sv-content img { max-width: 100%; max-height: 62vh; border-radius: 18px; }
 
     #call-overlay {
       position: fixed; inset: 0; z-index: 600;
@@ -284,10 +319,7 @@
       font-size: 46px; box-shadow: 0 0 0 18px rgba(99,102,241,0.12);
     }
     .call-actions { display: flex; gap: 18px; align-items: center; }
-    .call-btn {
-      width: 62px; height: 62px; border-radius: 50%; border: none; font-size: 26px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; color: #fff;
-    }
+    .call-btn { width: 62px; height: 62px; border-radius: 50%; border: none; font-size: 26px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #fff; }
     .call-btn.mute { background: rgba(255,255,255,0.18); }
     .call-btn.end { background: #ef4444; }
     .call-btn.ans { background: #10b981; }
@@ -317,10 +349,7 @@
           <label>アイコン（写真または絵文字）</label>
           <div class="icon-preview-row">
             <div class="avatar lg" style="width:52px;height:52px;font-size:24px;background:#6366f1;" id="au-icon-preview">🐱</div>
-            <label class="file-btn">
-              📁 写真から選ぶ
-              <input type="file" accept="image/*" onchange="handleIconFile(event, 'au')" />
-            </label>
+            <label class="file-btn">📁 写真から選ぶ<input type="file" accept="image/*" onchange="handleIconFile(event, 'au')" /></label>
           </div>
           <div class="icon-pick" id="au-icons"></div>
         </div>
@@ -333,6 +362,7 @@
     <div class="logo" onclick="switchTab('home')">Looop</div>
     <div class="head-actions">
       <span class="online-pill">● ONLINE</span>
+      <button class="icon-btn" id="push-btn" onclick="enableNotifications()" title="通知をオン">📲</button>
       <button class="icon-btn" id="dark-btn" onclick="toggleDark()" title="ダークモード">🌙</button>
       <button class="icon-btn" onclick="switchTab('notif')" title="通知">🔔<span class="dot-badge" id="notif-dot"></span></button>
       <button class="icon-btn" onclick="switchTab('dm')" title="DM">💬</button>
@@ -342,10 +372,14 @@
   <div class="container">
     <section id="page-home" class="page active">
       <div class="stories-wrap" id="stories-bar"></div>
+      <div class="rec-section" id="home-rec-section" style="display:none;">
+        <div class="rec-title"><span>✨ フォローのおすすめ</span></div>
+        <div class="rec-wrap" id="home-rec-bar"></div>
+      </div>
       <div class="daily-card">
         <div style="font-size:10px;opacity:.9;font-weight:800;letter-spacing:1px;">TODAY'S LOOOP</div>
         <div style="font-size:16px;font-weight:900;margin:2px 0;">「帰り道の空」や「今日の机の上」</div>
-        <div style="font-size:11px;opacity:.92;">ダブルタップで❤️いいね ／ 🔖保存できるよ</div>
+        <div style="font-size:11px;opacity:.92;">複数枚の写真もOK ／ ダブルタップで❤️いいね</div>
       </div>
       <div class="tags" id="tag-bar">
         <button class="tag-btn active" data-tag="すべて">すべて</button>
@@ -360,21 +394,24 @@
 
     <section id="page-discover" class="page">
       <input class="search-input" id="search-input" placeholder="🔍 ユーザー名・キーワード・タグで検索…" oninput="renderDiscover()" />
-      <h3 style="font-size:13px;color:var(--sub);margin-bottom:8px;">ユーザー</h3>
+      <h3 style="font-size:13px;color:var(--sub);margin-bottom:8px;">おすすめ・ユーザー</h3>
       <div id="user-list"></div>
       <h3 style="font-size:13px;color:var(--sub);margin:14px 0 8px;">投稿</h3>
       <div class="grid-3" id="discover-grid"></div>
     </section>
 
     <section id="page-notif" class="page">
-      <h2 style="font-size:17px;margin-bottom:10px;">🔔 通知</h2>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="font-size:17px;">🔔 通知</h2>
+        <button class="btn-sub" onclick="enableNotifications()" style="font-size:11px;padding:6px 12px;">📲 通知を許可する</button>
+      </div>
       <div id="notif-list"></div>
     </section>
 
     <section id="page-dm" class="page">
       <div id="dm-list-view">
         <h2 style="font-size:17px;margin-bottom:8px;">💬 DM（トーク・通話）</h2>
-        <div class="safe-note">⚠️ 本名・学校名・住所・電話番号・LINEなどの連絡先は送らないでね（自動ブロック対象）。</div>
+        <div class="safe-note">⚠️ 本名・学校名・住所などの連絡先は送らないでね。</div>
         <div id="dm-threads"></div>
       </div>
       <div id="dm-chat-view" style="display:none;">
@@ -412,8 +449,8 @@
   <div id="post-modal" class="modal">
     <div class="modal-card">
       <h2 style="font-size:17px;margin-bottom:10px;">今日の1コマを投稿</h2>
-      <div class="safe-note">🛡️ 暴言・危険な内容・個人情報は自動ブロック！自分が撮った写真だけにしてね。</div>
-      <div class="field"><label>写真を選ぶ</label><input type="file" id="post-file" accept="image/*" /></div>
+      <div class="safe-note">🛡️ 暴言・危険な内容・個人情報は自動ブロック！写真は最大4枚まで選べるよ。</div>
+      <div class="field"><label>写真を選ぶ（複数枚OK・最大4枚）</label><input type="file" id="post-file" accept="image/*" multiple /></div>
       <div class="field"><label>タグ</label>
         <select id="post-tag"><option>#放課後</option><option>#勉強</option><option>#ゲーム</option><option>#部活</option><option>#日常</option></select>
       </div>
@@ -462,10 +499,7 @@
         <label>アイコン（写真または絵文字）</label>
         <div class="icon-preview-row">
           <div class="avatar lg" style="width:56px;height:56px;font-size:26px;background:#6366f1;" id="ed-icon-preview">🐱</div>
-          <label class="file-btn">
-            📁 写真から選ぶ
-            <input type="file" accept="image/*" onchange="handleIconFile(event, 'ed')" />
-          </label>
+          <label class="file-btn">📁 写真から選ぶ<input type="file" accept="image/*" onchange="handleIconFile(event, 'ed')" /></label>
         </div>
         <div class="icon-pick" id="ed-icons"></div>
       </div>
@@ -513,7 +547,6 @@
     </div>
     <audio id="remote-audio" autoplay playsinline></audio>
   </div>
-
   <script>
     const SUPABASE_URL = 'https://lyigpntxjfcmciigdzcy.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_04JE86GBpanagXsQHQZV6A_bHp6np9b';
@@ -522,7 +555,7 @@
     const ICONS = ['🐱','🐶','🐼','🦊','🐸','🐰','🌟','🎮','🎧','⚽','📚','🍦'];
     const COLORS = ['#6366f1','#8b5cf6','#ec4899','#06b6d4','#10b981','#f59e0b'];
     const THEMES = [
-      { id: 'purple', grad: 'linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%)', accent: '#6366f1' },
+      { id: 'purple', grad: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%)', accent: '#6366f1' },
       { id: 'ocean',  grad: 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)', accent: '#2563eb' },
       { id: 'mint',   grad: 'linear-gradient(135deg, #10b981 0%, #06b6d4 100%)', accent: '#10b981' },
       { id: 'sunset', grad: 'linear-gradient(135deg, #f97316 0%, #ec4899 100%)', accent: '#f97316' },
@@ -557,6 +590,49 @@
     }
     applyTheme(localStorage.getItem('looop_theme') || 'purple');
 
+    // ===== ブラウザ通知・着信音（PC / Android / iPhone対応） =====
+    let ringTimer = null;
+    function enableNotifications() {
+      if (!('Notification' in window)) {
+        alert('このブラウザは通知機能に対応していません（iPhoneの場合は「ホーム画面に追加」してから開いてみてね）');
+        return;
+      }
+      Notification.requestPermission().then(res => {
+        if (res === 'granted') {
+          alert('通知をオンにしました！');
+          new Notification('Looop', { body: '通知がオンになったよ！新着DMや着信をお知らせします。' });
+        } else {
+          alert('通知がブロックされています。ブラウザの設定から許可してね。');
+        }
+      });
+    }
+    function showSysNotif(title, body) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body }); } catch (e) {}
+      }
+    }
+    function playTone(freq, dur) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, dur);
+      } catch (e) {}
+    }
+    function startRing() {
+      stopRing();
+      playTone(880, 350);
+      ringTimer = setInterval(() => playTone(880, 350), 1600);
+    }
+    function stopRing() {
+      if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
+    }
+
     function isUnsafeText(text) {
       if (!text) return false;
       const lower = text.toLowerCase();
@@ -581,11 +657,24 @@
             c.width = Math.round(w * ratio); c.height = Math.round(h * ratio);
             c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
           }
-          cb(c.toDataURL('image/jpeg', 0.78));
+          cb(c.toDataURL('image/jpeg', 0.76));
         };
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
+    }
+    const compressPromise = (file, maxSize) => new Promise(res => compressImage(file, maxSize, res));
+
+    // 複数枚写真対応（単一URLとJSON配列の両方に対応）
+    function parsePostImages(imgField) {
+      if (!imgField) return [];
+      if (typeof imgField === 'string' && imgField.startsWith('[')) {
+        try {
+          const arr = JSON.parse(imgField);
+          return Array.isArray(arr) ? arr.filter(Boolean) : [];
+        } catch (e) { return [imgField]; }
+      }
+      return [imgField];
     }
 
     function handleIconFile(event, target) {
@@ -605,11 +694,13 @@
       return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
     };
 
-    let users = [], posts = [], stories = [], follows = [], saves = [], notifs = [];
+    let users = [], posts = [], stories = [], follows = [], saves = [], notifs = [], allDms = [];
     let currentUid = localStorage.getItem('looop_online_uid') || '';
     let createdAccountId = localStorage.getItem('looop_online_created') || '';
     let authMode = 'signup', auIcon = ICONS[0], edIcon = ICONS[0];
     let currentTag = 'すべて', viewingUid = '', profTab = 'posts', activeChatUid = null, editingPostId = null, currentStoryId = null;
+    let carIndex = {};
+    let lastNotifId = null, lastDmId = null, isFirstLoad = true;
 
     const getUser = id => users.find(u => u.id === id);
     const getMe = () => getUser(currentUid);
@@ -618,13 +709,14 @@
     const dmKey = (a, b) => [a, b].sort().join('__');
 
     async function loadAll() {
-      const [uRes, pRes, sRes, fRes, svRes, nRes] = await Promise.all([
+      const [uRes, pRes, sRes, fRes, svRes, nRes, dRes] = await Promise.all([
         sb.from('users').select('*').order('created_at', { ascending: true }),
         sb.from('posts').select('*').order('created_at', { ascending: false }),
         sb.from('stories').select('*').order('created_at', { ascending: false }),
         sb.from('follows').select('*'),
         sb.from('saves').select('*'),
-        sb.from('notifs').select('*').order('created_at', { ascending: false })
+        sb.from('notifs').select('*').order('created_at', { ascending: false }),
+        sb.from('dms').select('*').order('created_at', { ascending: false }).limit(200)
       ]);
       users = uRes.data || [];
       posts = pRes.data || [];
@@ -632,14 +724,38 @@
       follows = fRes.data || [];
       saves = svRes.data || [];
       notifs = nRes.data || [];
+      allDms = dRes.data || [];
 
       if (currentUid && !users.some(u => u.id === currentUid)) {
         currentUid = '';
         localStorage.removeItem('looop_online_uid');
       }
       if (currentUid) {
+        // 新着通知チェック
+        const myNotifs = notifs.filter(n => n.to_uid === currentUid);
+        if (myNotifs.length) {
+          const newest = myNotifs[0];
+          if (!isFirstLoad && newest.id !== lastNotifId) {
+            document.getElementById('notif-dot').style.display = 'block';
+            showSysNotif('Looop 通知', newest.text);
+          }
+          lastNotifId = newest.id;
+        }
+        // 新着DMチェック
+        const myIncomingDms = allDms.filter(m => m.from_uid !== currentUid && m.room && m.room.includes(currentUid));
+        if (myIncomingDms.length) {
+          const newestDm = myIncomingDms[0];
+          if (!isFirstLoad && newestDm.id !== lastDmId) {
+            const sender = getUser(newestDm.from_uid);
+            showSysNotif(`💬 ${sender ? sender.name : '新着メッセージ'}`, newestDm.text);
+            playTone(660, 140);
+          }
+          lastDmId = newestDm.id;
+        }
+        isFirstLoad = false;
+
         document.getElementById('auth-screen').style.display = 'none';
-        renderStories(); renderFeed();
+        renderStories(); renderHomeRec(); renderFeed();
         if (document.getElementById('page-discover').classList.contains('active')) renderDiscover();
         if (document.getElementById('page-profile').classList.contains('active')) renderProfile();
         if (document.getElementById('page-dm').classList.contains('active') && !activeChatUid) renderDMThreads();
@@ -682,7 +798,7 @@
         if (isNaN(age) || age < 10 || age > 99) { err.textContent = '年齢（10〜99）を入力してね'; return; }
         if (isUnsafeText(name)) { err.textContent = '安全のためそのユーザー名は使えません'; return; }
         const { data: exist } = await sb.from('users').select('id').ilike('name', name);
-        if (exist && exist.length) { err.textContent = 'そのユーザー名はすでに使われています！（早い者勝ち）'; return; }
+        if (exist && exist.length) { err.textContent = 'そのユーザー名はすでに使われています！'; return; }
         const id = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
         const { error } = await sb.from('users').insert({
           id, name, pass, age, icon: auIcon, color: COLORS[users.length % COLORS.length], bio: 'よろしく！'
@@ -697,6 +813,7 @@
         currentUid = found[0].id;
         localStorage.setItem('looop_online_uid', currentUid);
       }
+      isFirstLoad = true;
       await loadAll();
       document.getElementById('auth-screen').style.display = 'none';
       switchTab('home');
@@ -726,7 +843,7 @@
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById(`page-${tab}`).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      if (tab === 'home') { renderStories(); renderFeed(); }
+      if (tab === 'home') { renderStories(); renderHomeRec(); renderFeed(); }
       if (tab === 'discover') renderDiscover();
       if (tab === 'notif') { document.getElementById('notif-dot').style.display = 'none'; renderNotifs(); }
       if (tab === 'dm') { closeChat(); renderDMThreads(); }
@@ -752,6 +869,26 @@
       }).join('');
       bar.innerHTML = html;
     }
+
+    // フォローのおすすめ（まだフォローしていないユーザー）
+    function renderHomeRec() {
+      const sec = document.getElementById('home-rec-section');
+      const bar = document.getElementById('home-rec-bar');
+      if (!sec || !bar) return;
+      const fl = myFollowIds();
+      const recs = users.filter(u => u.id !== currentUid && !fl.includes(u.id)).slice(0, 10);
+      if (!recs.length) { sec.style.display = 'none'; return; }
+      sec.style.display = 'block';
+      bar.innerHTML = recs.map(u => `
+        <div class="rec-card">
+          <div class="avatar" style="width:52px;height:52px;font-size:24px;background:${u.color};cursor:pointer;" onclick="openProfile('${u.id}')">${renderIconInner(u.icon)}</div>
+          <div class="rec-name" onclick="openProfile('${u.id}')" style="cursor:pointer;">${esc(u.name)}</div>
+          <span class="age-badge">${u.age}歳</span>
+          <button class="btn-pri" style="width:100%;padding:6px 0;font-size:11px;" onclick="toggleFollow('${u.id}')">フォロー</button>
+        </div>
+      `).join('');
+    }
+
     async function submitStory() {
       const text = document.getElementById('st-text').value.trim();
       const file = document.getElementById('st-file').files[0];
@@ -782,8 +919,7 @@
       if (!currentStoryId) return;
       if (!confirm('このストーリーを削除しますか？')) return;
       await sb.from('stories').delete().eq('id', currentStoryId);
-      closeStory();
-      await loadAll();
+      closeStory(); await loadAll();
     }
 
     async function toggleFollow(uid) {
@@ -839,6 +975,7 @@
       activeChatUid = null;
       document.getElementById('dm-list-view').style.display = 'block';
       document.getElementById('dm-chat-view').style.display = 'none';
+      renderDMThreads();
     }
     async function renderChat() {
       if (!activeChatUid) return;
@@ -859,42 +996,45 @@
       if (!inp) return;
       const txt = inp.value.trim();
       if (!txt) return;
-      if (!activeChatUid) {
-        alert('送信先が見つかりません。もう一度トークを開き直してください。');
-        return;
-      }
-      if (isUnsafeText(txt)) {
-        alert('🛡️ 危険な言葉や個人情報が含まれているため送信をブロックしました。');
-        return;
-      }
+      if (!activeChatUid) { alert('送信先が見つかりません。'); return; }
+      if (isUnsafeText(txt)) { alert('🛡️ 危険な言葉や個人情報が含まれているため送信をブロックしました。'); return; }
       try {
         const { error } = await sb.from('dms').insert({
           room: dmKey(currentUid, activeChatUid),
           from_uid: currentUid,
           text: txt
         });
-        if (error) {
-          alert('DM送信エラー：' + error.message);
-          return;
-        }
+        if (error) { alert('DM送信エラー：' + error.message); return; }
         inp.value = '';
         await renderChat();
+        await loadAll();
       } catch (err) {
         alert('通信エラー：' + (err.message || err));
       }
     }
+
+    // DM一覧に「直前のメッセージ内容と時刻」を表示
     function renderDMThreads() {
       const others = users.filter(u => u.id !== currentUid);
-      document.getElementById('dm-threads').innerHTML = others.length ? others.map(u =>
-        `<div class="dm-item" onclick="openDM('${u.id}')">
+      document.getElementById('dm-threads').innerHTML = others.length ? others.map(u => {
+        const room = dmKey(currentUid, u.id);
+        const lastMsg = allDms.find(m => m.room === room);
+        const preview = lastMsg
+          ? (lastMsg.from_uid === currentUid ? `あなた: ${lastMsg.text}` : lastMsg.text)
+          : 'タップしてトーク・通話';
+        const timeStr = lastMsg ? fmtTime(lastMsg.created_at) : '';
+        return `<div class="dm-item" onclick="openDM('${u.id}')">
           <div class="avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
           <div style="flex:1;min-width:0;">
-            <div class="uname">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div>
-            <div class="sub">タップしてトーク・通話</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <div class="uname">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div>
+              <span class="dm-time">${timeStr}</span>
+            </div>
+            <div class="dm-preview">${esc(preview)}</div>
           </div>
           <button class="btn-call" onclick="event.stopPropagation();startCall('${u.id}')">📞</button>
-        </div>`
-      ).join('') : `<div class="empty-state"><div class="emoji">💬</div><h3>まだ他のユーザーがいません</h3><p>友達が登録すると、ここでリアルタイムDM・通話ができます！</p></div>`;
+        </div>`;
+      }).join('') : `<div class="empty-state"><div class="emoji">💬</div><h3>まだ他のユーザーがいません</h3><p>友達が登録すると、ここでリアルタイムDM・通話ができます！</p></div>`;
     }
 
     function renderDiscover() {
@@ -913,9 +1053,13 @@
       }).join('') : `<div class="sub" style="padding:8px 0;">該当するユーザーはいません</div>`;
 
       const pList = posts.filter(p => !q || (p.text || '').toLowerCase().includes(q) || (p.tag || '').toLowerCase().includes(q));
-      document.getElementById('discover-grid').innerHTML = pList.map(p =>
-        `<div class="grid-cell" onclick="switchTab('home')">${p.img ? `<img src="${p.img}" />` : esc(p.text)}</div>`
-      ).join('');
+      document.getElementById('discover-grid').innerHTML = pList.map(p => {
+        const imgs = parsePostImages(p.img);
+        return `<div class="grid-cell" onclick="switchTab('home')">
+          ${imgs.length ? `<img src="${imgs[0]}" />` : esc(p.text)}
+          ${imgs.length > 1 ? `<span class="multi-badge">❏ ${imgs.length}</span>` : ''}
+        </div>`;
+      }).join('');
     }
 
     function setProfTab(t) { profTab = t; renderProfile(); }
@@ -952,8 +1096,24 @@
 
       const list = profTab === 'saved' ? savedPosts : myPosts;
       document.getElementById('profile-grid').innerHTML = list.length
-        ? list.map(p => `<div class="grid-cell" onclick="switchTab('home')">${p.img ? `<img src="${p.img}" />` : esc(p.text)}</div>`).join('')
+        ? list.map(p => {
+          const imgs = parsePostImages(p.img);
+          return `<div class="grid-cell" onclick="switchTab('home')">
+            ${imgs.length ? `<img src="${imgs[0]}" />` : esc(p.text)}
+            ${imgs.length > 1 ? `<span class="multi-badge">❏ ${imgs.length}</span>` : ''}
+          </div>`;
+        }).join('')
         : `<div class="sub" style="grid-column:1/-1;text-align:center;padding:24px;">まだありません</div>`;
+    }
+
+    function moveCar(postId, delta, total) {
+      const cur = carIndex[postId] || 0;
+      const next = (cur + delta + total) % total;
+      carIndex[postId] = next;
+      const track = document.getElementById(`car-${postId}`);
+      if (track) track.style.transform = `translateX(-${next * 100}%)`;
+      const dots = document.querySelectorAll(`#dots-${postId} .car-dot`);
+      dots.forEach((d, i) => d.classList.toggle('active', i === next));
     }
 
     function doubleTapLike(id) {
@@ -1013,6 +1173,24 @@
       const saved = mySaveIds().includes(p.id);
       const isMine = p.uid === currentUid;
       const cmts = p.comments || [];
+      const imgs = parsePostImages(p.img);
+      const curIdx = carIndex[p.id] || 0;
+
+      const mediaHtml = imgs.length ? `
+        <div class="post-media" ondblclick="doubleTapLike(${p.id})">
+          <div class="carousel-track" id="car-${p.id}" style="transform:translateX(-${curIdx * 100}%)">
+            ${imgs.map(src => `<img src="${src}" />`).join('')}
+          </div>
+          ${imgs.length > 1 ? `
+            <button type="button" class="car-btn prev" onclick="event.stopPropagation();moveCar(${p.id}, -1, ${imgs.length})">‹</button>
+            <button type="button" class="car-btn next" onclick="event.stopPropagation();moveCar(${p.id}, 1, ${imgs.length})">›</button>
+            <div class="car-dots" id="dots-${p.id}">
+              ${imgs.map((_, i) => `<span class="car-dot ${i === curIdx ? 'active' : ''}"></span>`).join('')}
+            </div>
+          ` : ''}
+          <div class="heart-pop" id="hp-${p.id}">❤️</div>
+        </div>` : '';
+
       return `<article class="card">
         <div class="post-head">
           <div class="user-row" onclick="openProfile('${u.id}')">
@@ -1021,7 +1199,7 @@
           </div>
           <div class="ptag">${esc(p.tag)}</div>
         </div>
-        ${p.img ? `<div class="post-media" ondblclick="doubleTapLike(${p.id})"><img class="post-img" src="${p.img}" /><div class="heart-pop" id="hp-${p.id}">❤️</div></div>` : ''}
+        ${mediaHtml}
         <div class="post-body">
           <div class="action-row">
             <div class="action-left">
@@ -1107,15 +1285,19 @@
     async function submitPost() {
       const text = document.getElementById('post-text').value.trim();
       const tag = document.getElementById('post-tag').value;
-      const file = document.getElementById('post-file').files[0];
-      if (!text && !file) { alert('写真かひとことを入れてね'); return; }
+      const files = Array.from(document.getElementById('post-file').files || []).slice(0, 4);
+      if (!text && !files.length) { alert('写真かひとことを入れてね'); return; }
       if (isUnsafeText(text)) { alert('🛡️ 危険な内容や個人情報が含まれているため、投稿はブロックされました。'); return; }
-      const push = async img => {
-        await sb.from('posts').insert({ uid: currentUid, tag, text, img: img || '', likes: 0, liked_by: [], comments: [] });
-        document.getElementById('post-text').value = ''; document.getElementById('post-file').value = '';
-        closeModals(); await loadAll(); switchTab('home');
-      };
-      if (file) compressImage(file, 720, push); else push('');
+      let imgValue = '';
+      if (files.length === 1) {
+        imgValue = await compressPromise(files[0], 720);
+      } else if (files.length > 1) {
+        const arr = await Promise.all(files.map(f => compressPromise(f, 640)));
+        imgValue = JSON.stringify(arr);
+      }
+      await sb.from('posts').insert({ uid: currentUid, tag, text, img: imgValue, likes: 0, liked_by: [], comments: [] });
+      document.getElementById('post-text').value = ''; document.getElementById('post-file').value = '';
+      closeModals(); await loadAll(); switchTab('home');
     }
 
     // ===== 音声通話（WebRTC + Supabase Realtime） =====
@@ -1132,8 +1314,12 @@
           if (pc) { callChannel.send({ type: 'broadcast', event: 'signal', payload: { to: payload.from, from: currentUid, type: 'busy' } }); return; }
           callTargetUid = payload.from;
           pendingOffer = payload.sdp;
-          showCallOverlay(fromUser ? fromUser.name : '相手', '着信中…', true);
+          const callerName = fromUser ? fromUser.name : '相手';
+          showCallOverlay(callerName, '着信中…', true);
+          startRing();
+          showSysNotif('📞 Looop 着信', `${callerName}さんから音声通話の着信があります！`);
         } else if (payload.type === 'answer' && pc) {
+          stopRing();
           await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
           document.getElementById('call-status').textContent = '通話中';
         } else if (payload.type === 'candidate' && pc && payload.candidate) {
@@ -1188,6 +1374,7 @@
     }
 
     async function acceptCall() {
+      stopRing();
       if (!callTargetUid || !pendingOffer) return;
       const u = getUser(callTargetUid);
       try {
@@ -1220,6 +1407,7 @@
     }
 
     function endCallUI() {
+      stopRing();
       if (pc) { pc.close(); pc = null; }
       if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
       callTargetUid = null; pendingOffer = null; isMuted = false;
@@ -1231,7 +1419,8 @@
     setInterval(() => {
       if (!currentUid) return;
       if (activeChatUid) renderChat();
-    }, 4000);
+      loadAll();
+    }, 5000);
 
     renderAuIcons();
     loadAll();
