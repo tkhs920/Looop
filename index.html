@@ -79,6 +79,7 @@
       border-radius: 14px; padding: 9px 12px; margin-bottom: 12px; line-height: 1.55;
     }
     .auth-err { color: var(--danger); font-size: 12px; font-weight: 700; min-height: 18px; margin-bottom: 6px; }
+
     header {
       position: sticky; top: 0; z-index: 30;
       background: var(--header-bg); backdrop-filter: blur(18px);
@@ -143,7 +144,7 @@
     .story-inner { width: 100%; height: 100%; border-radius: 50%; background: var(--bg); padding: 2px; display: flex; align-items: center; justify-content: center; }
     .story-avatar { width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #fff; overflow: hidden; }
     .story-name { font-size: 11px; color: var(--text); font-weight: 600; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
+    /* フォローのおすすめ（横スクロール） */
     .rec-section { margin-bottom: 12px; }
     .rec-title { font-size: 12px; font-weight: 800; color: var(--sub); margin: 0 2px 8px; display: flex; justify-content: space-between; align-items: center; }
     .rec-wrap { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -179,6 +180,7 @@
     .sub { font-size: 11px; color: var(--sub); }
     .ptag { font-size: 11px; color: #8b5cf6; font-weight: 800; background: rgba(139, 92, 246, 0.12); padding: 4px 10px; border-radius: 999px; }
 
+    /* 複数枚写真カルーセル */
     .post-media { position: relative; background: var(--soft); overflow: hidden; }
     .carousel-track { display: flex; transition: transform 0.28s ease; }
     .carousel-track img { width: 100%; flex-shrink: 0; max-height: 460px; object-fit: cover; display: block; }
@@ -225,6 +227,7 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 11px 13px; margin-bottom: 8px;
       box-shadow: var(--shadow);
     }
+
     .stat-btn { background: none; border: none; color: var(--text); font-size: 12px; cursor: pointer; padding: 4px 6px; border-radius: 8px; }
     .prof-tabs { display: flex; border-top: 1px solid var(--border); margin: 12px 0 6px; }
     .prof-tab { flex: 1; background: none; border: none; border-bottom: 2px solid transparent; padding: 10px; font-size: 13px; font-weight: 800; color: var(--sub); cursor: pointer; }
@@ -237,13 +240,16 @@
     }
     .grid-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .multi-badge { position: absolute; top: 5px; right: 5px; font-size: 11px; background: rgba(0,0,0,0.6); color: #fff; padding: 2px 5px; border-radius: 6px; }
-
+    /* DM一覧（直前メッセージプレビュー） */
     .dm-item {
       display: flex; align-items: center; gap: 11px; background: var(--card);
       border: 1px solid var(--border); border-radius: 20px; padding: 12px 13px; margin-bottom: 9px; cursor: pointer;
       box-shadow: var(--shadow);
     }
-    .dm-preview { font-size: 12px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 195px; margin-top: 2px; }
+    .dm-preview {
+      font-size: 12px; color: var(--sub); white-space: nowrap; overflow: hidden;
+      text-overflow: ellipsis; max-width: 195px; margin-top: 2px;
+    }
     .dm-time { font-size: 10px; color: var(--sub); white-space: nowrap; }
     .chat-box { display: flex; flex-direction: column; gap: 8px; min-height: 48vh; max-height: 58vh; overflow-y: auto; padding: 8px 2px; -webkit-overflow-scrolling: touch; }
     .bubble { max-width: 78%; padding: 10px 14px; border-radius: 20px; font-size: 14px; line-height: 1.4; word-break: break-word; }
@@ -298,6 +304,25 @@
     .sv-content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
     .sv-content img { max-width: 100%; max-height: 62vh; border-radius: 18px; }
 
+    #call-overlay {
+      position: fixed; inset: 0; z-index: 600;
+      background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 100%);
+      color: #fff; display: none; flex-direction: column;
+      align-items: center; justify-content: space-between;
+      padding: calc(48px + env(safe-area-inset-top)) 20px calc(48px + env(safe-area-inset-bottom));
+    }
+    .call-pulse {
+      width: 104px; height: 104px; border-radius: 50%;
+      background: rgba(99,102,241,0.28); display: flex; align-items: center; justify-content: center;
+      font-size: 46px; box-shadow: 0 0 0 18px rgba(99,102,241,0.12);
+    }
+    .call-actions { display: flex; gap: 18px; align-items: center; }
+    .call-btn { width: 62px; height: 62px; border-radius: 50%; border: none; font-size: 26px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #fff; }
+    .call-btn.mute { background: rgba(255,255,255,0.18); }
+    .call-btn.end { background: #ef4444; }
+    .call-btn.ans { background: #10b981; }
+
+    /* ===== スワイプ（見つけるカード） ===== */
     .swipe-wrap { position: relative; width: 100%; max-width: 360px; height: 410px; margin: 10px auto 14px; touch-action: pan-y; }
     .swipe-card {
       position: absolute; inset: 0; background: var(--card); border: 1px solid var(--border);
@@ -329,6 +354,7 @@
     .swipe-btn.like { color: #10b981; }
     .swipe-btn.skip { color: #ef4444; }
 
+    /* ===== プチゲーム用CSS ===== */
     .game-card { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
     .game-title { font-size: 16px; font-weight: 900; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
     .react-box {
@@ -350,27 +376,6 @@
       flex: 1; padding: 14px 0; border-radius: 16px; border: 1px solid var(--border);
       background: var(--soft); font-size: 28px; cursor: pointer;
     }
-
-    #call-overlay {
-      position: fixed; inset: 0; z-index: 1000; background: #0f172a; color: #fff;
-      display: none; flex-direction: column; align-items: center; justify-content: space-between;
-      padding: calc(40px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom));
-    }
-    .call-pulse {
-      width: 130px; height: 130px; border-radius: 50%; background: var(--grad);
-      display: flex; align-items: center; justify-content: center; font-size: 60px;
-      box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.5); animation: pulseAnim 1.6s infinite;
-    }
-    @keyframes pulseAnim {
-      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
-      70% { transform: scale(1.05); box-shadow: 0 0 0 25px rgba(99, 102, 241, 0); }
-      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
-    }
-    .call-actions { display: flex; gap: 24px; align-items: center; }
-    .call-btn { width: 68px; height: 68px; border-radius: 50%; border: none; font-size: 28px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .call-btn.end { background: #ef4444; color: #fff; }
-    .call-btn.mute { background: #334155; color: #fff; }
-    .call-btn.mute.active { background: #f59e0b; }
   </style>
 </head>
 <body>
@@ -491,6 +496,7 @@
       <div class="prof-tabs" id="prof-tabs"></div>
       <div class="grid-3" id="profile-grid"></div>
     </section>
+
     <section id="page-rooms" class="page">
       <div class="card" style="padding:16px; margin-bottom:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -504,25 +510,39 @@
       <div id="rooms-list" style="display:flex; flex-direction:column; gap:10px;"></div>
     </section>
 
-    <!-- ミニゲーム＆ランキングページ -->
+    <!-- プチゲームページ -->
     <section id="page-games" class="page">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2 style="font-size:17px;">🎮 グローバルゲームランキング</h2>
-        <button class="btn-sub" onclick="loadGameRankings()" style="font-size:11px; padding:6px 10px;">🔄 更新</button>
+      <h2 style="font-size:17px; margin-bottom:12px;">🎮 プチゲーム</h2>
+
+      <div class="game-card">
+        <div class="game-title">⚡ 反射神経テスト</div>
+        <div class="sub">枠が<strong>緑色</strong>に変わったらすぐタップ！</div>
+        <div id="react-box" class="react-box" onclick="handleReactClick()">
+          タップしてスタート
+        </div>
+        <div id="react-result" class="sub" style="margin-top:8px; text-align:center; font-weight:700;"></div>
       </div>
 
       <div class="game-card">
-        <div class="game-title">🏆 全ルーム総合ランキング</div>
-        <div class="sub" style="margin-bottom:6px;">他のルームのプレイヤーも含めたランキングだよ！</div>
-        <div class="tags" style="margin-top:6px;">
-          <button class="tag-btn active" onclick="showRankTab('react', this)">⚡ 反射</button>
-          <button class="tag-btn" onclick="showRankTab('tap', this)">👆 連打</button>
-          <button class="tag-btn" onclick="showRankTab('timer', this)">🎯 10秒</button>
-          <button class="tag-btn" onclick="showRankTab('math', this)">🔢 暗算</button>
+        <div class="game-title">👆 10秒早押し連打チャレンジ</div>
+        <div class="sub">制限時間10秒で何回タップできるかな？</div>
+        <div style="display:flex; justify-content:space-between; margin-top:8px; font-weight:800;">
+          <span>回数: <span id="tap-count">0</span>回</span>
+          <span>残り: <span id="tap-time">10.0</span>秒</span>
         </div>
-        <div id="game-rank-list" style="display:flex; flex-direction:column; gap:6px; font-size:13px;">
-          <div class="sub" style="text-align:center; padding:12px;">読み込み中…</div>
+        <button id="tap-btn" class="tap-btn" onclick="handleTapClick()">スタート！</button>
+        <div id="tap-best" class="sub" style="margin-top:8px; text-align:center;"></div>
+      </div>
+
+      <div class="game-card">
+        <div class="game-title">✊✌️✋ ミニじゃんけん</div>
+        <div class="sub">コンピューターと勝負！</div>
+        <div class="rps-row">
+          <button class="rps-btn" onclick="playRPS('✊')">✊</button>
+          <button class="rps-btn" onclick="playRPS('✌️')">✌️</button>
+          <button class="rps-btn" onclick="playRPS('✋')">✋</button>
         </div>
+        <div id="rps-result" style="margin-top:12px; text-align:center; font-weight:800; font-size:14px;">手を選んでね！</div>
       </div>
     </section>
   </div>
@@ -536,8 +556,6 @@
     <button class="nav-btn" data-tab="dm" onclick="switchTab('dm')"><span class="ico">💬</span><span>DM</span></button>
     <button class="nav-btn" data-tab="profile" onclick="openProfile(currentUid)"><span class="ico">😊</span><span>自分</span></button>
   </nav>
-
-  <!-- ルーム入室中画面（ルーム内ゲーム＆チャット付き） -->
   <div id="room-view-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.95); flex-direction:column; align-items:center; justify-content:flex-start;">
     <div style="width:100%; height:100%; height:100dvh; max-width:600px; display:flex; flex-direction:column; background:#0f172a; color:#fff; overflow:hidden;">
       <div style="display:flex; justify-content:space-between; align-items:center; padding:calc(12px + env(safe-area-inset-top)) 16px 12px; background:rgba(15,23,42,0.95); border-bottom:1px solid rgba(255,255,255,0.1); flex-shrink:0;">
@@ -545,10 +563,7 @@
           <div id="rv-title" style="font-weight:bold; font-size:15px;">ルーム</div>
           <div id="rv-count" style="font-size:11px; color:#94a3b8;">1人参加中</div>
         </div>
-        <div style="display:flex; gap:6px;">
-          <button class="btn-pri" onclick="openRoomGameModal()" style="font-size:11px; padding:6px 10px; background:#10b981;">🎮 ルームゲームで遊ぶ</button>
-          <button class="btn-sub" onclick="leaveRoom()">退出する</button>
-        </div>
+        <button class="btn-sub" onclick="leaveRoom()">退出する</button>
       </div>
       <div id="room-stage" onclick="moveMyAvatarByClick(event)" style="flex:1; position:relative; overflow:hidden; cursor:pointer; touch-action:none; background:#1e293b;">
         <div id="room-hint" style="position:absolute; top:10px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.45); color:#e2e8f0; font-size:11px; padding:4px 12px; border-radius:999px; pointer-events:none; white-space:nowrap; z-index:20;">
@@ -560,65 +575,6 @@
         <input id="room-chat-input" type="text" placeholder="ひとこと話す（頭上にフキダシが出ます）" maxlength="40" style="flex:1; border-radius:999px; border:1px solid #334155; background:#1e293b; color:#fff; padding:10px 14px; font-size:14px; outline:none;" />
         <button type="submit" class="btn-pri">送信</button>
       </form>
-    </div>
-  </div>
-
-  <!-- ルーム内ゲーム用モーダル -->
-  <div id="room-game-modal" class="modal">
-    <div class="modal-card" style="max-height:90vh;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2 style="font-size:17px; margin:0;">🎮 ルームミニゲーム</h2>
-        <button class="btn-sub" style="padding:4px 10px;" onclick="closeModals()">✕ 閉じる</button>
-      </div>
-
-      <div class="tags" style="margin-bottom:12px;">
-        <button class="tag-btn active" onclick="switchRoomGameTab('react', this)">⚡ 反射</button>
-        <button class="tag-btn" onclick="switchRoomGameTab('tap', this)">👆 連打</button>
-        <button class="tag-btn" onclick="switchRoomGameTab('timer', this)">🎯 10秒</button>
-        <button class="tag-btn" onclick="switchRoomGameTab('math', this)">🔢 暗算</button>
-        <button class="tag-btn" onclick="switchRoomGameTab('rps', this)">✊ じゃんけん</button>
-      </div>
-
-      <div id="rgTab-react" class="room-game-content">
-        <div class="sub">枠が<strong>緑色</strong>に変わったらすぐタップ！（小さいほどスゴい）</div>
-        <div id="react-box" class="react-box" onclick="handleReactClick()">タップしてスタート</div>
-        <div id="react-result" class="sub" style="margin-top:8px; text-align:center; font-weight:700;"></div>
-      </div>
-
-      <div id="rgTab-tap" class="room-game-content" style="display:none;">
-        <div class="sub">制限時間10秒で何回タップできるかな？</div>
-        <div style="display:flex; justify-content:space-between; margin-top:8px; font-weight:800;">
-          <span>回数: <span id="tap-count">0</span>回</span>
-          <span>残り: <span id="tap-time">10.0</span>秒</span>
-        </div>
-        <button id="tap-btn" class="tap-btn" onclick="handleTapClick()">スタート！</button>
-        <div id="tap-best" class="sub" style="margin-top:8px; text-align:center;"></div>
-      </div>
-
-      <div id="rgTab-timer" class="room-game-content" style="display:none;">
-        <div class="sub">スタートから<strong>10.00秒</strong>ちょうどでストップ！（誤差が小さいほど上位）</div>
-        <div id="timer-display" style="font-size:32px; font-weight:900; text-align:center; margin:12px 0; font-variant-numeric:tabular-nums;">0.00秒</div>
-        <button id="timer-btn" class="btn-pri" style="width:100%; padding:12px; font-size:14px;" onclick="handleTimerClick()">スタート！</button>
-        <div id="timer-result" class="sub" style="margin-top:8px; text-align:center; font-weight:700;"></div>
-      </div>
-
-      <div id="rgTab-math" class="room-game-content" style="display:none;">
-        <div class="sub">20秒間で何問正解できるかな？</div>
-        <div id="math-area" style="text-align:center; margin-top:10px;">
-          <button class="btn-pri" style="width:100%; padding:12px; font-size:14px;" onclick="startMathGame()">スタート！</button>
-        </div>
-        <div id="math-result" class="sub" style="margin-top:8px; text-align:center; font-weight:700;"></div>
-      </div>
-
-      <div id="rgTab-rps" class="room-game-content" style="display:none;">
-        <div class="sub">コンピューターと勝負！</div>
-        <div class="rps-row">
-          <button class="rps-btn" onclick="playRPS('✊')">✊</button>
-          <button class="rps-btn" onclick="playRPS('✌️')">✌️</button>
-          <button class="rps-btn" onclick="playRPS('✋')">✋</button>
-        </div>
-        <div id="rps-result" style="margin-top:12px; text-align:center; font-weight:800; font-size:14px;">手を選んでね！</div>
-      </div>
     </div>
   </div>
 
@@ -657,6 +613,20 @@
       <div style="display:flex;gap:8px;justify-content:flex-end;">
         <button class="btn-sub" onclick="closeModals()">やめる</button>
         <button class="btn-pri" onclick="submitPost()">投稿する</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="edit-post-modal" class="modal">
+    <div class="modal-card">
+      <h2 style="font-size:17px;margin-bottom:10px;">投稿を編集</h2>
+      <div class="field"><label>タグ</label>
+        <select id="ep-tag"><option>#放課後</option><option>#勉強</option><option>#ゲーム</option><option>#部活</option><option>#日常</option></select>
+      </div>
+      <div class="field"><label>ひとこと</label><textarea id="ep-text" rows="3" placeholder="文章を編集…"></textarea></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn-sub" onclick="closeModals()">やめる</button>
+        <button class="btn-pri" onclick="saveEditPost()">保存する</button>
       </div>
     </div>
   </div>
@@ -778,11 +748,16 @@
     let ringTimer = null;
     function enableNotifications() {
       if (!('Notification' in window)) {
-        alert('このブラウザは通知機能に対応していません');
+        alert('このブラウザは通知機能に対応していません（iPhoneの場合は「ホーム画面に追加」してから開いてみてね）');
         return;
       }
       Notification.requestPermission().then(res => {
-        if (res === 'granted') alert('通知をオンにしました！');
+        if (res === 'granted') {
+          alert('通知をオンにしました！');
+          new Notification('Looop', { body: '通知がオンになったよ！新着DMや着信をお知らせします。' });
+        } else {
+          alert('通知がブロックされています。ブラウザの設定から許可してね。');
+        }
       });
     }
     function showSysNotif(title, body) {
@@ -795,16 +770,22 @@
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = 'sine'; osc.frequency.value = freq; gain.gain.value = 0.08;
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
         osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, dur);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, dur);
       } catch (e) {}
     }
     function startRing() {
-      stopRing(); playTone(880, 350);
+      stopRing();
+      playTone(880, 350);
       ringTimer = setInterval(() => playTone(880, 350), 1600);
     }
-    function stopRing() { if (ringTimer) { clearInterval(ringTimer); ringTimer = null; } }
+    function stopRing() {
+      if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
+    }
 
     function isUnsafeText(text) {
       if (!text) return false;
@@ -841,8 +822,10 @@
     function parsePostImages(imgField) {
       if (!imgField) return [];
       if (typeof imgField === 'string' && imgField.startsWith('[')) {
-        try { const arr = JSON.parse(imgField); return Array.isArray(arr) ? arr.filter(Boolean) : []; }
-        catch (e) { return [imgField]; }
+        try {
+          const arr = JSON.parse(imgField);
+          return Array.isArray(arr) ? arr.filter(Boolean) : [];
+        } catch (e) { return [imgField]; }
       }
       return [imgField];
     }
@@ -866,23 +849,42 @@
       return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
     };
 
-    let users = [], posts = [], stories = [], follows = [], saves = [], notifs = [], allDms = [], blocks = [];
+    let users = [], posts = [], stories = [], follows = [], saves = [], notifs = [], allDms = [];
     let currentUid = localStorage.getItem('looop_online_uid') || '';
-    if (currentUid) document.getElementById('auth-screen').style.display = 'none';
+    if (currentUid) {
+      document.getElementById('auth-screen').style.display = 'none';
+    }
+    let createdAccountId = localStorage.getItem('looop_online_created') || '';
     let authMode = 'signup', auIcon = ICONS[0], edIcon = ICONS[0];
     let currentTag = 'すべて', viewingUid = '', profTab = 'posts', activeChatUid = null, editingPostId = null, currentStoryId = null;
-    let carIndex = {}, lastNotifId = null, lastDmId = null;
-    let rooms = [];
+    let carIndex = {};
+    let lastNotifId = null, lastDmId = null, isFirstLoad = true;
 
     const getUser = id => users.find(u => u.id === id);
     const getMe = () => getUser(currentUid);
     const myFollowIds = () => follows.filter(f => f.follower_id === currentUid).map(f => f.target_id);
-    const isBlockedWith = uid => blocks.some(b => (b.blocker_id === currentUid && b.blocked_id === uid) || (b.blocker_id === uid && b.blocked_id === currentUid));
-    const isMutualFollow = uid => follows.some(f => f.follower_id === currentUid && f.target_id === uid) && follows.some(f => f.follower_id === uid && f.target_id === currentUid);
+    let blocks = [];
+    const isBlockedWith = uid => blocks.some(b =>
+      (b.blocker_id === currentUid && b.blocked_id === uid) ||
+      (b.blocker_id === uid && b.blocked_id === currentUid)
+    );
+    const isBlockedByMe = uid => blocks.some(b => b.blocker_id === currentUid && b.blocked_id === uid);
+    const isMutualFollow = uid =>
+      follows.some(f => f.follower_id === currentUid && f.target_id === uid) &&
+      follows.some(f => f.follower_id === uid && f.target_id === currentUid);
+
+    const canContact = uid => {
+      if (isBlockedWith(uid)) return { ok: false, msg: 'ブロック中のため連絡できません' };
+      if (!isMutualFollow(uid)) return { ok: false, msg: '相互フォローの相手だけDM・通話ができます' };
+      return { ok: true };
+    };
+    let rooms = [];
 
     async function loadRooms() {
       const { data, error } = await sb.from('rooms').select('*').order('created_at', { ascending: false });
-      if (!error && data) rooms = data;
+      if (!error && data) {
+        rooms = data;
+      }
     }
 
     async function renderRooms() {
@@ -890,13 +892,17 @@
       const myRooms = rooms.filter(r => r.owner_id === currentUid);
       const countEl = document.getElementById('my-room-count');
       if (countEl) countEl.textContent = `自分の部屋: ${myRooms.length} / 3`;
+
       const listEl = document.getElementById('rooms-list');
       if (!listEl) return;
+
       if (!rooms.length) {
         listEl.innerHTML = `<div class="sub" style="text-align:center; padding:24px;">まだ部屋がありません。最初の部屋を作ってみよう！</div>`;
         return;
       }
+
       const themeIcons = { cafe: '☕', night: '🌙', park: '🌳', game: '🎮' };
+      const safeText = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
       listEl.innerHTML = rooms.map(r => {
         const owner = users.find(u => u.id === r.owner_id);
         const ownerName = owner ? owner.name : 'ユーザー';
@@ -904,8 +910,8 @@
         return `
           <div class="card" style="padding:14px; display:flex; justify-content:space-between; align-items:center;">
             <div>
-              <div style="font-weight:bold; font-size:15px;">${themeIcons[r.theme] || '🏠'} ${esc(r.name)}</div>
-              <div class="sub" style="margin-top:4px;">作成者: ${esc(ownerName)}</div>
+              <div style="font-weight:bold; font-size:15px;">${themeIcons[r.theme] || '🏠'} ${safeText(r.name)}</div>
+              <div class="sub" style="margin-top:4px;">作成者: ${safeText(ownerName)}</div>
             </div>
             <div style="display:flex; gap:6px;">
               ${isOwner ? `<button class="btn-sub" style="color:#f87171;" onclick="deleteRoom(${r.id})">削除</button>` : ''}
@@ -918,7 +924,10 @@
 
     function openCreateRoomModal() {
       const myRooms = rooms.filter(r => r.owner_id === currentUid);
-      if (myRooms.length >= 3) { alert('部屋は1人3個まで作れます！'); return; }
+      if (myRooms.length >= 3) {
+        alert('部屋は1人3個まで作れます！\n新しい部屋を作るには、自分の部屋をどれか1つ削除してください。');
+        return;
+      }
       document.getElementById('new-room-name').value = '';
       openModal('room-create-modal');
     }
@@ -926,51 +935,107 @@
     async function createRoom() {
       const name = document.getElementById('new-room-name').value.trim();
       const theme = document.getElementById('new-room-theme').value;
-      if (!name) { alert('部屋の名前を入力してください'); return; }
+      if (!name) {
+        alert('部屋の名前を入力してください');
+        return;
+      }
       const bgMap = { cafe: '#2b2118', night: '#0f172a', park: '#14291e', game: '#1e1b4b' };
-      const { error } = await sb.from('rooms').insert({ owner_id: currentUid, name, theme, bg_color: bgMap[theme] || '#1e293b' });
-      if (error) { alert('作成エラー: ' + error.message); return; }
-      closeModals(); await renderRooms();
+      const { error } = await sb.from('rooms').insert({
+        owner_id: currentUid,
+        name,
+        theme,
+        bg_color: bgMap[theme] || '#1e293b'
+      });
+      if (error) {
+        alert('作成エラー: ' + error.message);
+        return;
+      }
+      closeModals();
+      await renderRooms();
     }
 
     async function deleteRoom(roomId) {
       if (!confirm('この部屋を削除しますか？')) return;
-      await sb.from('rooms').delete().eq('id', roomId).eq('owner_id', currentUid);
+      const { error } = await sb.from('rooms').delete().eq('id', roomId).eq('owner_id', currentUid);
+      if (error) {
+        alert('削除エラー: ' + error.message);
+        return;
+      }
       await renderRooms();
     }
 
-    let activeRoom = null, roomChannel = null, roomMembers = {}, myPos = { x: 50, y: 50 };
+    let activeRoom = null;
+    let roomChannel = null;
+    let roomMembers = {};
+    let myPos = { x: 50, y: 50 };
     function enterRoom(roomId) {
-      const r = rooms.find(x => x.id === roomId); if (!r) return;
-      activeRoom = r; const me = getMe(); if (!me) return;
+      const r = rooms.find(x => x.id === roomId);
+      if (!r) return;
+      activeRoom = r;
+      const me = getMe();
+      if (!me) return;
+
       myPos = { x: 35 + Math.random() * 30, y: 40 + Math.random() * 25 };
+
       const themeIcons = { cafe: '☕', night: '🌙', park: '🌳', game: '🎮' };
       document.getElementById('rv-title').textContent = `${themeIcons[r.theme] || '🏠'} ${r.name}`;
-      document.getElementById('room-stage').style.background = r.bg_color || '#1e293b';
+      const stage = document.getElementById('room-stage');
+      stage.style.background = r.bg_color || '#1e293b';
 
       roomMembers = {};
-      roomMembers[currentUid] = { uid: currentUid, name: me.name, icon: me.icon, color: me.color, x: myPos.x, y: myPos.y, msg: '', msgUntil: 0 };
+      roomMembers[currentUid] = {
+        uid: currentUid,
+        name: me.name,
+        icon: me.icon,
+        color: me.color,
+        x: myPos.x,
+        y: myPos.y,
+        msg: '',
+        msgUntil: 0
+      };
+
       document.getElementById('room-view-modal').style.display = 'flex';
       renderRoomAvatars();
 
-      if (roomChannel) { sb.removeChannel(roomChannel); roomChannel = null; }
-      roomChannel = sb.channel(`looop_room_${roomId}`, { config: { presence: { key: currentUid }, broadcast: { self: false } } });
+      if (roomChannel) {
+        sb.removeChannel(roomChannel);
+        roomChannel = null;
+      }
+      roomChannel = sb.channel(`looop_room_${roomId}`, {
+        config: { presence: { key: currentUid }, broadcast: { self: false } }
+      });
+
       roomChannel
         .on('presence', { event: 'sync' }, () => {
           const state = roomChannel.presenceState();
           const newMembers = {};
           Object.keys(state).forEach(key => {
-            const p = state[key][0]; if (!p) return;
+            const p = state[key][0];
+            if (!p) return;
             const prev = roomMembers[p.uid];
-            newMembers[p.uid] = { uid: p.uid, name: p.name, icon: p.icon, color: p.color, x: p.x ?? 50, y: p.y ?? 50, msg: prev && prev.msgUntil > Date.now() ? prev.msg : '', msgUntil: prev ? prev.msgUntil : 0 };
+            newMembers[p.uid] = {
+              uid: p.uid,
+              name: p.name,
+              icon: p.icon,
+              color: p.color,
+              x: p.x ?? 50,
+              y: p.y ?? 50,
+              msg: prev && prev.msgUntil > Date.now() ? prev.msg : '',
+              msgUntil: prev ? prev.msgUntil : 0
+            };
           });
           if (roomMembers[currentUid]) newMembers[currentUid] = roomMembers[currentUid];
-          roomMembers = newMembers; renderRoomAvatars();
+          roomMembers = newMembers;
+          renderRoomAvatars();
         })
         .on('broadcast', { event: 'move' }, ({ payload }) => {
           if (!payload || !payload.uid) return;
-          if (!roomMembers[payload.uid]) roomMembers[payload.uid] = { ...payload, msg: '', msgUntil: 0 };
-          else { roomMembers[payload.uid].x = payload.x; roomMembers[payload.uid].y = payload.y; }
+          if (!roomMembers[payload.uid]) {
+            roomMembers[payload.uid] = { ...payload, msg: '', msgUntil: 0 };
+          } else {
+            roomMembers[payload.uid].x = payload.x;
+            roomMembers[payload.uid].y = payload.y;
+          }
           renderRoomAvatars();
         })
         .on('broadcast', { event: 'chat' }, ({ payload }) => {
@@ -978,19 +1043,31 @@
           if (roomMembers[payload.uid]) {
             roomMembers[payload.uid].msg = payload.msg;
             roomMembers[payload.uid].msgUntil = Date.now() + 6000;
-            renderRoomAvatars(); setTimeout(() => renderRoomAvatars(), 6100);
+            renderRoomAvatars();
+            setTimeout(() => renderRoomAvatars(), 6100);
           }
         })
         .subscribe(async status => {
           if (status === 'SUBSCRIBED') {
-            await roomChannel.track({ uid: currentUid, name: me.name, icon: me.icon, color: me.color, x: myPos.x, y: myPos.y });
+            await roomChannel.track({
+              uid: currentUid,
+              name: me.name,
+              icon: me.icon,
+              color: me.color,
+              x: myPos.x,
+              y: myPos.y
+            });
           }
         });
     }
 
     function leaveRoom() {
-      if (roomChannel) { sb.removeChannel(roomChannel); roomChannel = null; }
-      activeRoom = null; roomMembers = {};
+      if (roomChannel) {
+        sb.removeChannel(roomChannel);
+        roomChannel = null;
+      }
+      activeRoom = null;
+      roomMembers = {};
       document.getElementById('room-view-modal').style.display = 'none';
     }
 
@@ -1000,6 +1077,7 @@
       if (!box) return;
       const list = Object.values(roomMembers);
       if (countEl) countEl.textContent = `${list.length}人参加中`;
+
       const now = Date.now();
       box.innerHTML = list.map(m => {
         const showMsg = m.msg && m.msgUntil > now;
@@ -1021,17 +1099,25 @@
       if (!activeRoom || !roomMembers[currentUid]) return;
       myPos.x = Math.max(8, Math.min(92, nx));
       myPos.y = Math.max(14, Math.min(90, ny));
-      roomMembers[currentUid].x = myPos.x; roomMembers[currentUid].y = myPos.y;
+      roomMembers[currentUid].x = myPos.x;
+      roomMembers[currentUid].y = myPos.y;
       renderRoomAvatars();
       if (roomChannel) {
-        roomChannel.send({ type: 'broadcast', event: 'move', payload: { uid: currentUid, name: roomMembers[currentUid].name, icon: roomMembers[currentUid].icon, color: roomMembers[currentUid].color, x: myPos.x, y: myPos.y } });
+        roomChannel.send({
+          type: 'broadcast',
+          event: 'move',
+          payload: { uid: currentUid, name: roomMembers[currentUid].name, icon: roomMembers[currentUid].icon, color: roomMembers[currentUid].color, x: myPos.x, y: myPos.y }
+        });
       }
     }
 
     function moveMyAvatarByClick(e) {
-      const stage = document.getElementById('room-stage'); if (!stage) return;
+      const stage = document.getElementById('room-stage');
+      if (!stage) return;
       const rect = stage.getBoundingClientRect();
-      updateMyPosition(((e.clientX - rect.left) / rect.width) * 100, ((e.clientY - rect.top) / rect.height) * 100);
+      const nx = ((e.clientX - rect.left) / rect.width) * 100;
+      const ny = ((e.clientY - rect.top) / rect.height) * 100;
+      updateMyPosition(nx, ny);
     }
 
     window.addEventListener('keydown', (e) => {
@@ -1047,214 +1133,55 @@
     function sendRoomChat(e) {
       e.preventDefault();
       const inp = document.getElementById('room-chat-input');
-      const txt = inp.value.trim(); if (!txt || !activeRoom) return;
-      if (isUnsafeText(txt)) { alert('🛡️ 危険な言葉が含まれています'); return; }
-      inp.value = '';
-      if (roomMembers[currentUid]) {
-        roomMembers[currentUid].msg = txt; roomMembers[currentUid].msgUntil = Date.now() + 6000;
-        renderRoomAvatars(); setTimeout(() => renderRoomAvatars(), 6100);
-      }
-      if (roomChannel) roomChannel.send({ type: 'broadcast', event: 'chat', payload: { uid: currentUid, msg: txt } });
-    }
-
-    function openRoomGameModal() { openModal('room-game-modal'); }
-    function switchRoomGameTab(tab, btn) {
-      document.querySelectorAll('.room-game-content').forEach(el => el.style.display = 'none');
-      document.getElementById(`rgTab-${tab}`).style.display = 'block';
-      btn.parentElement.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-    }
-
-    async function saveGameScore(game, score) {
-      if (!currentUid) return;
-      await sb.from('game_scores').insert({ game, uid: currentUid, score });
-      loadGameRankings();
-    }
-    function showRankTab(game, btn) {
-      currentRankTab = game;
-      btn.parentElement.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      loadGameRankings();
-    }
-    let currentRankTab = 'react';
-    async function loadGameRankings() {
-      const box = document.getElementById('game-rank-list'); if (!box) return;
-      const asc = (currentRankTab === 'react' || currentRankTab === 'timer');
-      const { data } = await sb.from('game_scores').select('*').eq('game', currentRankTab).order('score', { ascending: asc }).limit(50);
-      if (!data || !data.length) {
-        box.innerHTML = `<div class="sub" style="text-align:center; padding:12px;">まだ記録がありません。</div>`;
+      const txt = inp.value.trim();
+      if (!txt || !activeRoom) return;
+      if (isUnsafeText(txt)) {
+        alert('🛡️ 危険な言葉や個人情報が含まれているため送信をブロックしました');
         return;
       }
-      const seen = new Set(), top = [];
-      for (const r of data) {
-        if (seen.has(r.uid)) continue;
-        seen.add(r.uid); top.push(r);
-        if (top.length >= 10) break;
-      }
-      const unitMap = { react: 'ms', tap: '回', timer: '秒ズレ', math: '問' };
-      const medal = i => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}位`;
-      box.innerHTML = top.map((r, i) => {
-        const u = getUser(r.uid);
-        const name = u ? esc(u.name) : 'ユーザー';
-        const val = currentRankTab === 'timer' ? Number(r.score).toFixed(2) : r.score;
-        return `<div style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; background:var(--soft); border-radius:12px;">
-          <div style="display:flex; align-items:center; gap:8px;"><strong>${medal(i)}</strong><span>${name}</span></div>
-          <strong>${val} ${unitMap[currentRankTab] || ''}</strong>
-        </div>`;
-      }).join('');
-    }
-
-    let reactState = 'idle', reactTimer = null, reactStartTime = 0;
-    function handleReactClick() {
-      const box = document.getElementById('react-box'); const res = document.getElementById('react-result');
-      if (reactState === 'idle' || reactState === 'done') {
-        reactState = 'wait'; box.className = 'react-box wait'; box.textContent = '緑になるまで待って…'; res.textContent = '';
-        reactTimer = setTimeout(() => {
-          reactState = 'go'; reactStartTime = performance.now(); box.className = 'react-box go'; box.textContent = '今だ！タップ！';
-        }, 1500 + Math.random() * 2500);
-      } else if (reactState === 'wait') {
-        clearTimeout(reactTimer); reactState = 'done'; box.className = 'react-box'; box.textContent = 'フライング！'; res.textContent = '早すぎたよ！';
-      } else if (reactState === 'go') {
-        const ms = Math.round(performance.now() - reactStartTime);
-        reactState = 'done'; box.className = 'react-box'; box.textContent = `${ms} ms`;
-        saveGameScore('react', ms); res.textContent = `🎉 記録 ${ms} ms（ランキング送信済）`;
-      }
-    }
-
-    let tapRunning = false, tapCount = 0, tapInterval = null, tapEndTime = 0;
-    function handleTapClick() {
-      const btn = document.getElementById('tap-btn'), countEl = document.getElementById('tap-count'), timeEl = document.getElementById('tap-time'), bestEl = document.getElementById('tap-best');
-      if (!tapRunning) {
-        tapRunning = true; tapCount = 1; tapEndTime = Date.now() + 10000;
-        countEl.textContent = '1'; btn.textContent = '連打しろー！';
-        clearInterval(tapInterval);
-        tapInterval = setInterval(() => {
-          const left = Math.max(0, (tapEndTime - Date.now()) / 1000);
-          timeEl.textContent = left.toFixed(1);
-          if (left <= 0) {
-            clearInterval(tapInterval); tapRunning = false; btn.textContent = 'もう1回スタート！';
-            saveGameScore('tap', tapCount); bestEl.textContent = `🎉 記録 ${tapCount} 回（ランキング送信済）`;
-          }
-        }, 50);
-      } else { tapCount++; countEl.textContent = String(tapCount); }
-    }
-
-    let timerRunning = false, timerStart = 0, timerLoop = null;
-    function handleTimerClick() {
-      const disp = document.getElementById('timer-display'), btn = document.getElementById('timer-btn'), res = document.getElementById('timer-result');
-      if (!timerRunning) {
-        timerRunning = true; timerStart = performance.now(); btn.textContent = '10秒でストップ！'; res.textContent = '';
-        timerLoop = setInterval(() => {
-          const sec = (performance.now() - timerStart) / 1000;
-          disp.textContent = sec < 3 ? `${sec.toFixed(2)}秒` : '??.??秒';
-        }, 40);
-      } else {
-        timerRunning = false; clearInterval(timerLoop);
-        const sec = (performance.now() - timerStart) / 1000, diff = Math.abs(sec - 10);
-        disp.textContent = `${sec.toFixed(2)}秒`; btn.textContent = 'もう1回スタート！';
-        res.textContent = `誤差 ${diff.toFixed(2)}秒（ランキング送信済）`;
-        saveGameScore('timer', Number(diff.toFixed(2)));
-      }
-    }
-
-    let mathRunning = false, mathScore = 0, mathAnswer = 0, mathTick = null;
-    function startMathGame() {
-      mathRunning = true; mathScore = 0; const mathEndTime = Date.now() + 20000;
-      document.getElementById('math-result').textContent = ''; nextMathQ();
-      clearInterval(mathTick);
-      mathTick = setInterval(() => {
-        const left = Math.max(0, (mathEndTime - Date.now()) / 1000);
-        const tEl = document.getElementById('math-time'); if (tEl) tEl.textContent = left.toFixed(1);
-        if (left <= 0) {
-          clearInterval(mathTick); mathRunning = false;
-          document.getElementById('math-area').innerHTML = `<button class="btn-pri" style="width:100%; padding:12px;" onclick="startMathGame()">もう1回スタート！</button>`;
-          document.getElementById('math-result').textContent = `終了！ ${mathScore}問正解！（ランキング送信済）`;
-          saveGameScore('math', mathScore);
-        }
-      }, 100);
-    }
-    function nextMathQ() {
-      const a = 2 + Math.floor(Math.random() * 18), b = 1 + Math.floor(Math.random() * 15), isPlus = Math.random() > 0.4;
-      mathAnswer = isPlus ? a + b : Math.max(a, b) - Math.min(a, b);
-      const qText = isPlus ? `${a} + ${b} = ?` : `${Math.max(a, b)} - ${Math.min(a, b)} = ?`;
-      const choices = new Set([mathAnswer]);
-      while (choices.size < 4) choices.add(Math.max(0, mathAnswer + Math.floor(Math.random() * 9) - 4));
-      const arr = Array.from(choices).sort(() => Math.random() - 0.5);
-      document.getElementById('math-area').innerHTML = `
-        <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; margin-bottom:6px;"><span>正解: ${mathScore}問</span><span>残り: <span id="math-time">20.0</span>秒</span></div>
-        <div style="font-size:28px; font-weight:900; margin:8px 0;">${qText}</div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">${arr.map(v => `<button class="btn-sub" style="padding:12px; font-size:18px; font-weight:800;" onclick="answerMath(${v})">${v}</button>`).join('')}</div>`;
-    }
-    function answerMath(val) { if (!mathRunning) return; if (val === mathAnswer) mathScore++; nextMathQ(); }
-
-    function playRPS(myHand) {
-      const hands = ['✊', '✌️', '✋'], cpu = hands[Math.floor(Math.random() * 3)];
-      let result = 'あいこ！';
-      if ((myHand === '✊' && cpu === '✌️') || (myHand === '✌️' && cpu === '✋') || (myHand === '✋' && cpu === '✊')) result = 'あなたの勝ち！🎉';
-      else if (myHand !== cpu) result = 'あなたの負け…😢';
-      document.getElementById('rps-result').textContent = `あなた ${myHand} vs ${cpu} CPU → ${result}`;
-    }
-    async function submitPost() {
-      const text = document.getElementById('post-text').value.trim();
-      const tag = document.getElementById('post-tag').value;
-      const fileInput = document.getElementById('post-file');
-      if (!text && (!fileInput.files || fileInput.files.length === 0)) {
-        alert('写真か文章を入力してください'); return;
-      }
-      if (isUnsafeText(text)) { alert('🛡️ 暴言や個人情報が含まれているため投稿できません'); return; }
-
-      let images = [];
-      if (fileInput.files && fileInput.files.length > 0) {
-        const files = Array.from(fileInput.files).slice(0, 4);
-        for (const f of files) {
-          const compressed = await compressPromise(f, 600);
-          images.push(compressed);
-        }
-      }
-
-      const { error } = await sb.from('posts').insert({
-        uid: currentUid,
-        text,
-        tag,
-        image_url: JSON.stringify(images)
-      });
-      if (error) { alert('投稿エラー: ' + error.message); return; }
-      closeModals();
-      document.getElementById('post-text').value = '';
-      document.getElementById('post-file').value = '';
-      await loadAll();
-    }
-
-    async function deletePost(postId) {
-      if (!confirm('この投稿を削除しますか？')) return;
-      await sb.from('posts').delete().eq('id', postId).eq('uid', currentUid);
-      await loadAll();
-    }
-
-    async function toggleLike(postId) {
-      const existing = saves.find(s => s.post_id === postId && s.uid === currentUid);
-      if (existing) {
-        await sb.from('saves').delete().eq('id', existing.id);
-      } else {
-        await sb.from('saves').insert({ post_id: postId, uid: currentUid });
-      }
-      await loadAll();
-    }
-
-    async function submitComment(postId) {
-      const inp = document.getElementById(`c-inp-${postId}`);
-      if (!inp) return;
-      const text = inp.value.trim();
-      if (!text) return;
-      if (isUnsafeText(text)) { alert('🛡️ 不適切な表現が含まれています'); return; }
-      
-      await sb.from('comments').insert({ post_id: postId, uid: currentUid, text });
       inp.value = '';
+      if (roomMembers[currentUid]) {
+        roomMembers[currentUid].msg = txt;
+        roomMembers[currentUid].msgUntil = Date.now() + 6000;
+        renderRoomAvatars();
+        setTimeout(() => renderRoomAvatars(), 6100);
+      }
+      if (roomChannel) {
+        roomChannel.send({
+          type: 'broadcast',
+          event: 'chat',
+          payload: { uid: currentUid, msg: txt }
+        });
+      }
+    }
+
+    async function toggleBlock(uid) {
+      if (isBlockedByMe(uid)) {
+        const { error } = await sb.from('blocks').delete().eq('blocker_id', currentUid).eq('blocked_id', uid);
+        if (error) {
+          alert('ブロック解除エラー: ' + error.message);
+          return;
+        }
+        alert('ブロックを解除しました');
+      } else {
+        if (!confirm('このユーザーをブロックしますか？（DM・通話・投稿が表示されなくなります）')) return;
+        const { error } = await sb.from('blocks').insert({ blocker_id: currentUid, blocked_id: uid });
+        if (error) {
+          alert('ブロック保存エラー: ' + error.message);
+          return;
+        }
+        await sb.from('follows').delete().eq('follower_id', currentUid).eq('target_id', uid);
+        await sb.from('follows').delete().eq('follower_id', uid).eq('target_id', currentUid);
+        if (activeChatUid === uid) closeChat();
+        alert('ブロックしました');
+      }
       await loadAll();
     }
 
+    const mySaveIds = () => saves.filter(s => s.uid === currentUid).map(s => s.post_id);
+    const dmKey = (a, b) => [a, b].sort().join('__');
     async function loadAll() {
-      const [uRes, pRes, sRes, fRes, svRes, nRes, dRes, bRes, cRes] = await Promise.all([
+      const [uRes, pRes, sRes, fRes, svRes, nRes, dRes, bRes] = await Promise.all([
         sb.from('users').select('*').order('created_at', { ascending: true }),
         sb.from('posts').select('*').order('created_at', { ascending: false }),
         sb.from('stories').select('*').order('created_at', { ascending: false }),
@@ -1262,399 +1189,726 @@
         sb.from('saves').select('*'),
         sb.from('notifs').select('*').order('created_at', { ascending: false }),
         sb.from('dms').select('*').order('created_at', { ascending: false }).limit(200),
-        sb.from('blocks').select('*'),
-        sb.from('comments').select('*').order('created_at', { ascending: true })
+        sb.from('blocks').select('*')
       ]);
       users = uRes.data || [];
       posts = pRes.data || [];
-      const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
-      stories = (sRes.data || []).filter(s => !s.created_at || new Date(s.created_at).getTime() > dayAgo);
+      stories = sRes.data || [];
       follows = fRes.data || [];
       saves = svRes.data || [];
       notifs = nRes.data || [];
       allDms = dRes.data || [];
       blocks = bRes.data || [];
-      window.comments = cRes.data || [];
 
-      if (!uRes.error && users.length > 0 && currentUid && !users.some(u => u.id === currentUid)) {
-        currentUid = ''; localStorage.removeItem('looop_online_uid');
+      if (currentUid && !users.some(u => u.id === currentUid)) {
+        currentUid = '';
+        localStorage.removeItem('looop_online_uid');
         document.getElementById('auth-screen').style.display = 'flex';
       }
       if (currentUid) {
+        const myNotifs = notifs.filter(n => n.to_uid === currentUid);
+        if (myNotifs.length) {
+          const newest = myNotifs[0];
+          if (!isFirstLoad && newest.id !== lastNotifId) {
+            document.getElementById('notif-dot').style.display = 'block';
+            showSysNotif('Looop 通知', newest.text);
+          }
+          lastNotifId = newest.id;
+        }
+        const myIncomingDms = allDms.filter(m => m.from_uid !== currentUid && m.room && m.room.includes(currentUid));
+        if (myIncomingDms.length) {
+          const newestDm = myIncomingDms[0];
+          if (!isFirstLoad && newestDm.id !== lastDmId) {
+            const sender = getUser(newestDm.from_uid);
+            showSysNotif(`💬 ${sender ? sender.name : '新着メッセージ'}`, newestDm.text);
+            playTone(660, 140);
+          }
+          lastDmId = newestDm.id;
+        }
+        isFirstLoad = false;
+
         document.getElementById('auth-screen').style.display = 'none';
-        renderStories(); renderHomeRec(); renderFeed(); renderDiscover(); renderNotifs(); renderDMThreads();
-        if (document.getElementById('page-games').classList.contains('active')) loadGameRankings();
+        renderStories(); renderHomeRec(); renderFeed();
+        if (document.getElementById('page-discover').classList.contains('active')) renderDiscover();
         if (document.getElementById('page-profile').classList.contains('active')) renderProfile();
+        if (document.getElementById('page-dm').classList.contains('active') && !activeChatUid) renderDMThreads();
+        setupCallChannel();
       }
     }
 
+    async function pushNotif(toUid, text) {
+      if (!toUid || toUid === currentUid) return;
+      await sb.from('notifs').insert({ to_uid: toUid, text });
+    }
+
+    function renderAuIcons() {
+      document.getElementById('au-icon-preview').innerHTML = renderIconInner(auIcon);
+      document.getElementById('au-icons').innerHTML = ICONS.map(ic =>
+        `<button type="button" class="ic-opt ${ic === auIcon ? 'active' : ''}" onclick="auIcon='${ic}';renderAuIcons();">${ic}</button>`
+      ).join('');
+    }
     function setAuthMode(m) {
       authMode = m;
       document.getElementById('tab-signup').classList.toggle('active', m === 'signup');
       document.getElementById('tab-login').classList.toggle('active', m === 'login');
       document.getElementById('signup-fields').style.display = m === 'signup' ? 'block' : 'none';
       document.getElementById('auth-submit-btn').textContent = m === 'signup' ? 'Looopをはじめる' : 'ログイン';
+      document.getElementById('auth-err').textContent = '';
     }
-
     async function submitAuth() {
-      const name = document.getElementById('au-name').value.trim(), pass = document.getElementById('au-pass').value.trim(), err = document.getElementById('auth-err');
+      const name = document.getElementById('au-name').value.trim();
+      const pass = document.getElementById('au-pass').value.trim();
+      const err = document.getElementById('auth-err');
       err.textContent = '';
-      if (!name || name.length > 10) { err.textContent = 'ユーザー名は1〜10文字で'; return; }
-      if (pass.length < 4 || pass.length > 10) { err.textContent = 'パスワードは4〜10文字で'; return; }
+      if (!name || name.length > 10) { err.textContent = 'ユーザー名は1〜10文字で入力してね'; return; }
+      if (pass.length < 4 || pass.length > 10) { err.textContent = 'パスワードは4〜10文字で入力してね'; return; }
+
       if (authMode === 'signup') {
+        if (createdAccountId && users.some(u => u.id === createdAccountId)) {
+          err.textContent = 'アカウントは1人1個までです（作り直す場合はアカウント削除してね）'; return;
+        }
         const age = parseInt(document.getElementById('au-age').value, 10);
-        if (isNaN(age) || age < 10 || age > 99) { err.textContent = '年齢を入力してね'; return; }
+        if (isNaN(age) || age < 10 || age > 99) { err.textContent = '年齢（10〜99）を入力してね'; return; }
+        if (isUnsafeText(name)) { err.textContent = '安全のためそのユーザー名は使えません'; return; }
+        const { data: exist } = await sb.from('users').select('id').ilike('name', name);
+        if (exist && exist.length) { err.textContent = 'そのユーザー名はすでに使われています！'; return; }
         const id = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-        await sb.from('users').insert({ id, name, pass, age, icon: auIcon, color: COLORS[users.length % COLORS.length], bio: 'よろしく！' });
-        currentUid = id; localStorage.setItem('looop_online_uid', id);
+        const { error } = await sb.from('users').insert({
+          id, name, pass, age, icon: auIcon, color: COLORS[users.length % COLORS.length], bio: 'よろしく！'
+        });
+        if (error) { err.textContent = '登録に失敗しました：' + error.message; return; }
+        currentUid = id; createdAccountId = id;
+        localStorage.setItem('looop_online_uid', id);
+        localStorage.setItem('looop_online_created', id);
       } else {
         const { data: found } = await sb.from('users').select('*').ilike('name', name).eq('pass', pass);
-        if (!found || !found.length) { err.textContent = 'ユーザー名かパスワードがちがいます'; return; }
-        currentUid = found[0].id; localStorage.setItem('looop_online_uid', currentUid);
+        if (!found || !found.length) { err.textContent = 'ユーザー名またはパスワードがちがいます'; return; }
+        currentUid = found[0].id;
+        localStorage.setItem('looop_online_uid', currentUid);
       }
-      await loadAll(); switchTab('home');
+      isFirstLoad = true;
+      await loadAll();
+      document.getElementById('auth-screen').style.display = 'none';
+      switchTab('home');
+    }
+    function logout() {
+      currentUid = '';
+      localStorage.removeItem('looop_online_uid');
+      document.getElementById('auth-screen').style.display = 'flex';
+      setAuthMode('login');
+    }
+    async function deleteAccount() {
+      if (!confirm('本当にアカウントを削除しますか？\n投稿・ストーリー・フォロー・DMがすべて消えます。')) return;
+      const tid = currentUid;
+      await sb.from('users').delete().eq('id', tid);
+      if (createdAccountId === tid) {
+        createdAccountId = '';
+        localStorage.removeItem('looop_online_created');
+      }
+      currentUid = '';
+      localStorage.removeItem('looop_online_uid');
+      await loadAll();
+      document.getElementById('auth-screen').style.display = 'flex';
+      setAuthMode('signup');
     }
 
     function switchTab(tab) {
-      if (!document.getElementById(`page-${tab}`)) tab = 'home';
-      localStorage.setItem('looop_last_tab', tab);
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById(`page-${tab}`).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       if (tab === 'home') { renderStories(); renderHomeRec(); renderFeed(); }
-      if (tab === 'rooms') renderRooms();
-      if (tab === 'games') loadGameRankings();
-      if (tab === 'dm') renderDMThreads();
-      if (tab === 'profile') { if (!viewingUid) viewingUid = currentUid; renderProfile(); }
+      if (tab === 'discover') renderDiscover();
+      if (tab === 'notif') { document.getElementById('notif-dot').style.display = 'none'; renderNotifs(); }
+      if (tab === 'dm') { closeChat(); renderDMThreads(); }
     }
-    function openProfile(uid) { viewingUid = uid; switchTab('profile'); renderProfile(); }
-
-    function renderAuIcons() {
-      document.getElementById('au-icon-preview').innerHTML = renderIconInner(auIcon);
-      document.getElementById('au-icons').innerHTML = ICONS.map(ic => `<button type="button" class="ic-opt ${ic === auIcon ? 'active' : ''}" onclick="auIcon='${ic}';renderAuIcons();">${ic}</button>`).join('');
-    }
+    function openProfile(uid) { viewingUid = uid; profTab = 'posts'; switchTab('profile'); renderProfile(); }
 
     function renderStories() {
       const bar = document.getElementById('stories-bar');
-      if (!bar) return;
-      bar.innerHTML = `<div class="story-item" onclick="openModal('story-modal')"><div class="story-ring add"><div class="story-inner"><div class="story-avatar" style="background:var(--soft);">＋</div></div></div><div class="story-name">ストーリー</div></div>` +
-        stories.map(s => { const u = getUser(s.uid); if (!u) return ''; return `<div class="story-item" onclick="openStory(${s.id})"><div class="story-ring"><div class="story-inner"><div class="story-avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div></div></div><div class="story-name">${esc(u.name)}</div></div>`; }).join('');
+      let html = `<div class="story-item" onclick="openModal('story-modal')">
+        <div class="story-ring add"><div class="story-inner">
+          <div class="story-avatar" style="background:var(--soft);color:var(--text);">＋</div>
+        </div></div>
+        <div class="story-name">ストーリー</div>
+      </div>`;
+      html += stories.map(s => {
+        const u = getUser(s.uid); if (!u) return '';
+        return `<div class="story-item" onclick="openStory(${s.id})">
+          <div class="story-ring"><div class="story-inner">
+            <div class="story-avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
+          </div></div>
+          <div class="story-name">${u.id === currentUid ? 'あなた' : esc(u.name)}</div>
+        </div>`;
+      }).join('');
+      bar.innerHTML = html;
     }
 
     function renderHomeRec() {
       const sec = document.getElementById('home-rec-section');
       const bar = document.getElementById('home-rec-bar');
       if (!sec || !bar) return;
-      const following = myFollowIds();
-      const recs = users.filter(u => u.id !== currentUid && !following.includes(u.id) && !isBlockedWith(u.id)).slice(0, 8);
+      const fl = myFollowIds();
+      const recs = users.filter(u => u.id !== currentUid && !fl.includes(u.id)).slice(0, 10);
       if (!recs.length) { sec.style.display = 'none'; return; }
       sec.style.display = 'block';
       bar.innerHTML = recs.map(u => `
         <div class="rec-card">
-          <div class="avatar" style="width:48px;height:48px;font-size:22px;background:${u.color};cursor:pointer;" onclick="openProfile('${u.id}')">${renderIconInner(u.icon)}</div>
+          <div class="avatar" style="width:52px;height:52px;font-size:24px;background:${u.color};cursor:pointer;" onclick="openProfile('${u.id}')">${renderIconInner(u.icon)}</div>
           <div class="rec-name" onclick="openProfile('${u.id}')" style="cursor:pointer;">${esc(u.name)}</div>
-          <button class="btn-pri" style="font-size:10px;padding:4px 10px;" onclick="followUser('${u.id}')">フォロー</button>
+          <span class="age-badge">${u.age}歳</span>
+          <button class="btn-pri" style="width:100%;padding:6px 0;font-size:11px;" onclick="toggleFollow('${u.id}')">フォロー</button>
         </div>
       `).join('');
     }
 
-    async function followUser(uid) {
-      const exists = follows.some(f => f.follower_id === currentUid && f.target_id === uid);
-      if (exists) {
-        await sb.from('follows').delete().eq('follower_id', currentUid).eq('target_id', uid);
-      } else {
+    async function submitStory() {
+      const text = document.getElementById('st-text').value.trim();
+      const file = document.getElementById('st-file').files[0];
+      if (!text && !file) { alert('写真かひとことを入れてね'); return; }
+      if (isUnsafeText(text)) { alert('🛡️ 安全フィルターでブロックされました'); return; }
+      const push = async img => {
+        await sb.from('stories').insert({ uid: currentUid, text, img: img || '' });
+        document.getElementById('st-text').value = ''; document.getElementById('st-file').value = '';
+        closeModals(); await loadAll();
+      };
+      if (file) compressImage(file, 720, push); else push('');
+    }
+    function openStory(id) {
+      const s = stories.find(x => x.id === id); if (!s) return;
+      currentStoryId = id;
+      const u = getUser(s.uid);
+      document.getElementById('sv-user').textContent = u ? u.name : 'ストーリー';
+      document.getElementById('sv-del-btn').style.display = (s.uid === currentUid) ? 'inline-block' : 'none';
+      document.getElementById('sv-body').innerHTML = `${s.img ? `<img src="${s.img}" />` : ''}<div style="font-size:18px;font-weight:700;">${esc(s.text)}</div>`;
+      document.getElementById('story-viewer').style.display = 'flex';
+    }
+    function closeStory() {
+      currentStoryId = null;
+      document.getElementById('story-viewer').style.display = 'none';
+    }
+    async function deleteCurrentStory(e) {
+      e.stopPropagation();
+      if (!currentStoryId) return;
+      if (!confirm('このストーリーを削除しますか？')) return;
+      await sb.from('stories').delete().eq('id', currentStoryId);
+      closeStory(); await loadAll();
+    }
+
+    async function toggleFollow(uid) {
+      const isF = myFollowIds().includes(uid);
+      if (isF) await sb.from('follows').delete().eq('follower_id', currentUid).eq('target_id', uid);
+      else {
         await sb.from('follows').insert({ follower_id: currentUid, target_id: uid });
+        await pushNotif(uid, `${getMe().name}さんがあなたをフォローしました`);
       }
       await loadAll();
     }
 
-    function renderFeed() {
-      const feed = document.getElementById('feed');
-      if (!feed) return;
-      const filtered = posts.filter(p => {
-        const u = getUser(p.uid);
-        if (!u || isBlockedWith(p.uid)) return false;
-        if (currentTag !== 'すべて' && p.tag !== currentTag) return false;
-        return true;
-      });
+    function openFollowList(type, uid) {
+      const listIds = type === 'followers'
+        ? follows.filter(f => f.target_id === uid).map(f => f.follower_id)
+        : follows.filter(f => f.follower_id === uid).map(f => f.target_id);
+      const listUsers = listIds.map(id => getUser(id)).filter(Boolean);
+      document.getElementById('follow-modal-title').textContent = type === 'followers' ? `フォロワー (${listUsers.length})` : `フォロー中 (${listUsers.length})`;
+      document.getElementById('follow-modal-list').innerHTML = listUsers.length
+        ? listUsers.map(u => `
+          <div class="user-card" style="cursor:pointer;" onclick="closeModals();openProfile('${u.id}')">
+            <div class="user-row" style="flex:1;min-width:0;">
+              <div class="avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
+              <div>
+                <div class="uname">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div>
+                <div class="sub">${esc(u.bio)}</div>
+              </div>
+            </div>
+            <span class="sub">見る →</span>
+          </div>
+        `).join('')
+        : `<div class="sub" style="text-align:center;padding:24px;">まだいません</div>`;
+      openModal('follow-modal');
+    }
 
-      if (!filtered.length) {
-        feed.innerHTML = `<div class="empty-state">投稿がまだありません。<br>下の「＋」から最初の1コマを投稿しよう！</div>`;
+    function openBlockList() {
+      const blockedIds = blocks.filter(b => b.blocker_id === currentUid).map(b => b.blocked_id);
+      const listUsers = blockedIds.map(id => getUser(id)).filter(Boolean);
+      document.getElementById('follow-modal-title').textContent = `ブロック中 (${listUsers.length})`;
+      document.getElementById('follow-modal-list').innerHTML = listUsers.length
+        ? listUsers.map(u => `
+          <div class="user-card">
+            <div class="user-row" style="flex:1;min-width:0;cursor:pointer;" onclick="closeModals();openProfile('${u.id}')">
+              <div class="avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
+              <div>
+                <div class="uname">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div>
+                <div class="sub">${esc(u.bio)}</div>
+              </div>
+            </div>
+            <button class="btn-danger" onclick="unblockAndRefresh('${u.id}')">解除</button>
+          </div>
+        `).join('')
+        : `<div class="sub" style="text-align:center;padding:24px;">ブロック中のユーザーはいません</div>`;
+      openModal('follow-modal');
+    }
+
+    async function unblockAndRefresh(uid) {
+      const { error } = await sb.from('blocks').delete().eq('blocker_id', currentUid).eq('blocked_id', uid);
+      if (error) {
+        alert('ブロック解除エラー: ' + error.message);
         return;
       }
-
-      feed.innerHTML = filtered.map(p => {
-        const u = getUser(p.uid) || { name: '名無し', icon: '🐱', color: '#6366f1', age: 15 };
-        const imgs = parsePostImages(p.image_url);
-        const liked = saves.some(s => s.post_id === p.id && s.uid === currentUid);
-        const likeCount = saves.filter(s => s.post_id === p.id).length;
-        const comms = (window.comments || []).filter(c => c.post_id === p.id);
-        const cIdx = carIndex[p.id] || 0;
-
-        return `
-          <div class="card">
-            <div class="post-head">
-              <div class="user-row" onclick="openProfile('${u.id}')">
-                <div class="avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
-                <div>
-                  <div class="uname">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div>
-                  <div class="sub">${fmtTime(p.created_at)}</div>
-                </div>
-              </div>
-              <div style="display:flex;align-items:center;gap:6px;">
-                ${p.tag ? `<span class="ptag">${esc(p.tag)}</span>` : ''}
-                ${p.uid === currentUid ? `<button class="btn-sub" style="font-size:10px;padding:3px 8px;" onclick="deletePost(${p.id})">削除</button>` : ''}
-              </div>
-            </div>
-            ${imgs.length > 0 ? `
-              <div class="post-media" ondblclick="toggleLike(${p.id})">
-                <div class="carousel-track" id="car-${p.id}" style="transform:translateX(-${cIdx * 100}%)">
-                  ${imgs.map(im => `<img src="${im}" alt="post image" />`).join('')}
-                </div>
-                ${imgs.length > 1 ? `
-                  <button class="car-btn prev" onclick="moveCar(${p.id}, -1, ${imgs.length})">‹</button>
-                  <button class="car-btn next" onclick="moveCar(${p.id}, 1, ${imgs.length})">›</button>
-                  <div class="car-dots">${imgs.map((_, i) => `<div class="car-dot ${i === cIdx ? 'active' : ''}"></div>`).join('')}</div>
-                ` : ''}
-                <div class="heart-pop" id="heart-pop-${p.id}">❤️</div>
-              </div>
-            ` : ''}
-            <div class="post-body">
-              <div class="action-row">
-                <div class="action-left">
-                  <button class="ico-act ${liked ? 'liked' : ''}" onclick="toggleLike(${p.id})">${liked ? '❤️' : '🤍'} <span>${likeCount}</span></button>
-                </div>
-              </div>
-              ${p.text ? `<div class="post-text">${esc(p.text)}</div>` : ''}
-              <div class="comment-list">
-                ${comms.map(c => {
-                  const cu = getUser(c.uid) || { name: '名無し' };
-                  return `<div class="c-row"><span><strong>${esc(cu.name)}</strong>: ${esc(c.text)}</span>${c.uid === currentUid ? `<button class="c-del-btn" onclick="deleteComment(${c.id})">×</button>` : ''}</div>`;
-                }).join('')}
-                <div class="c-form">
-                  <input id="c-inp-${p.id}" placeholder="コメントを追加…" onkeydown="if(event.key==='Enter'){event.preventDefault();submitComment(${p.id});}" />
-                  <button onclick="submitComment(${p.id})">送信</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function moveCar(postId, dir, max) {
-      if (!carIndex[postId]) carIndex[postId] = 0;
-      carIndex[postId] = (carIndex[postId] + dir + max) % max;
-      renderFeed();
-    }
-
-    async function deleteComment(cid) {
-      await sb.from('comments').delete().eq('id', cid).eq('uid', currentUid);
+      alert('ブロックを解除しました');
       await loadAll();
+      openBlockList();
     }
 
-    document.querySelectorAll('.tag-btn').forEach(btn => {
-      if (btn.dataset.tag) {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          currentTag = btn.dataset.tag;
-          renderFeed();
+    function renderNotifs() {
+      const list = notifs.filter(n => n.to_uid === currentUid);
+      document.getElementById('notif-list').innerHTML = list.length
+        ? list.map(n => `<div class="user-card"><div><strong>${esc(n.text)}</strong><div class="sub">${fmtTime(n.created_at)}</div></div></div>`).join('')
+        : `<div class="empty-state"><div class="emoji">🔔</div><h3>通知はまだありません</h3><p>いいねやコメント・フォローされるとここに表示されます。</p></div>`;
+    }
+
+    async function openDM(uid) {
+      const check = canContact(uid);
+      if (!check.ok) { alert(check.msg); return; }
+      const u = getUser(uid); if (!u) return;
+      switchTab('dm');
+      activeChatUid = uid;
+      document.getElementById('dm-list-view').style.display = 'none';
+      document.getElementById('dm-chat-view').style.display = 'block';
+      document.getElementById('chat-partner-name').textContent = `${u.name} (${u.age}歳)`;
+      await renderChat();
+    }
+    function closeChat() {
+      activeChatUid = null;
+      document.getElementById('dm-list-view').style.display = 'block';
+      document.getElementById('dm-chat-view').style.display = 'none';
+      renderDMThreads();
+    }
+    async function renderChat() {
+      if (!activeChatUid) return;
+      const room = dmKey(currentUid, activeChatUid);
+      const { data, error } = await sb.from('dms').select('*').eq('room', room).order('created_at', { ascending: true });
+      const box = document.getElementById('chat-box');
+      if (error) {
+        box.innerHTML = `<div class="sub" style="text-align:center;margin-top:24px;color:var(--danger);">読み込みエラー：${esc(error.message)}</div>`;
+        return;
+      }
+      box.innerHTML = (data && data.length)
+        ? data.map(m => `<div class="bubble ${m.from_uid === currentUid ? 'me' : 'other'}">${esc(m.text)}</div>`).join('')
+        : '<div class="sub" style="text-align:center;margin-top:24px;">あいさつを送ってみよう！</div>';
+      box.scrollTop = box.scrollHeight;
+    }
+    async function sendDM() {
+      const inp = document.getElementById('dm-input');
+      if (!inp) return;
+      const txt = inp.value.trim();
+      if (!txt) return;
+      if (!activeChatUid) { alert('送信先が見つかりません。'); return; }
+      const check = canContact(activeChatUid);
+      if (!check.ok) { alert(check.msg); return; }
+      if (isUnsafeText(txt)) { alert('🛡️ 危険な言葉や個人情報が含まれているため送信をブロックしました。'); return; }
+      try {
+        const { error } = await sb.from('dms').insert({
+          room: dmKey(currentUid, activeChatUid),
+          from_uid: currentUid,
+          text: txt
         });
+        if (error) { alert('DM送信エラー：' + error.message); return; }
+        inp.value = '';
+        await renderChat();
+        await loadAll();
+      } catch (err) {
+        alert('通信エラー：' + (err.message || err));
       }
-    });
-
-    let swipeIndex = 0;
-    function renderDiscover() {
-      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
-      const uList = document.getElementById('user-list');
-      const grid = document.getElementById('discover-grid');
-      const swipeSec = document.getElementById('swipe-section');
-
-      if (q) {
-        if (swipeSec) swipeSec.style.display = 'none';
-        const matchUsers = users.filter(u => u.id !== currentUid && !isBlockedWith(u.id) && u.name.toLowerCase().includes(q));
-        uList.innerHTML = matchUsers.map(u => `
-          <div class="user-card" onclick="openProfile('${u.id}')" style="cursor:pointer;">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <div class="avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
-              <div><strong>${esc(u.name)}</strong><div class="sub">${u.age}歳 · ${esc(u.bio || '')}</div></div>
-            </div>
-          </div>
-        `).join('') || '<div class="sub" style="text-align:center;padding:12px;">ユーザーが見つかりませんでした</div>';
-      } else {
-        if (swipeSec) swipeSec.style.display = 'block';
-        renderSwipeStack();
-        uList.innerHTML = users.filter(u => u.id !== currentUid && !isBlockedWith(u.id)).slice(0, 5).map(u => `
-          <div class="user-card" onclick="openProfile('${u.id}')" style="cursor:pointer;">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <div class="avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
-              <div><strong>${esc(u.name)}</strong><div class="sub">${u.age}歳 · ${esc(u.bio || '')}</div></div>
-            </div>
-            <button class="btn-pri" style="font-size:11px;padding:6px 12px;" onclick="event.stopPropagation();followUser('${u.id}')">${follows.some(f => f.follower_id === currentUid && f.target_id === u.id) ? 'フォロー中' : 'フォロー'}</button>
-          </div>
-        `).join('');
-      }
-
-      const matchPosts = posts.filter(p => {
-        const u = getUser(p.uid);
-        if (!u || isBlockedWith(p.uid)) return false;
-        if (!q) return true;
-        return (p.text && p.text.toLowerCase().includes(q)) || (p.tag && p.tag.toLowerCase().includes(q)) || u.name.toLowerCase().includes(q);
-      });
-      grid.innerHTML = matchPosts.map(p => {
-        const imgs = parsePostImages(p.image_url);
-        const thumb = imgs[0] || '';
-        return `<div class="grid-cell" onclick="openPostModal(${p.id})">
-          ${thumb ? `<img src="${thumb}" alt="thumb" />` : `<div style="font-size:12px;padding:4px;">${esc(p.text || p.tag)}</div>`}
-          ${imgs.length > 1 ? `<div class="multi-badge">📁${imgs.length}</div>` : ''}
-        </div>`;
-      }).join('') || '<div class="sub" style="grid-column:span 3;text-align:center;padding:24px;">投稿がありません</div>';
-    }
-
-    function renderSwipeStack() {
-      const stack = document.getElementById('swipe-stack');
-      if (!stack) return;
-      const candidates = users.filter(u => u.id !== currentUid && !isBlockedWith(u.id) && !myFollowIds().includes(u.id));
-      if (!candidates.length) {
-        stack.innerHTML = `<div class="empty-state">おすすめユーザーはもういません！</div>`;
-        document.getElementById('swipe-actions').style.display = 'none';
-        return;
-      }
-      document.getElementById('swipe-actions').style.display = 'flex';
-      const u = candidates[swipeIndex % candidates.length];
-      stack.innerHTML = `
-        <div class="swipe-card" id="swipe-card-elem">
-          <div class="swipe-avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
-          <div class="swipe-name">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div>
-          <div class="swipe-bio">${esc(u.bio || 'よろしくね！')}</div>
-        </div>
-      `;
-    }
-
-    async function swipeAction(dir) {
-      const candidates = users.filter(u => u.id !== currentUid && !isBlockedWith(u.id) && !myFollowIds().includes(u.id));
-      if (!candidates.length) return;
-      const u = candidates[swipeIndex % candidates.length];
-      if (dir === 'like') await followUser(u.id);
-      swipeIndex++;
-      renderSwipeStack();
     }
 
     function renderDMThreads() {
-      const threadsEl = document.getElementById('dm-threads');
-      if (!threadsEl) return;
-      const mutuals = users.filter(u => u.id !== currentUid && isMutualFollow(u.id) && !isBlockedWith(u.id));
-      if (!mutuals.length) {
-        threadsEl.innerHTML = `<div class="empty-state">相互フォローの相手がいません。<br>「さがす」から友達を見つけてフォローし合おう！</div>`;
-        return;
-      }
-      threadsEl.innerHTML = mutuals.map(u => {
-        const lastDm = allDms.find(d => (d.sender_id === currentUid && d.receiver_id === u.id) || (d.sender_id === u.id && d.receiver_id === currentUid));
-        return `
-          <div class="dm-item" onclick="openChat('${u.id}')">
+      const others = users.filter(u => u.id !== currentUid && isMutualFollow(u.id) && !isBlockedWith(u.id));
+      document.getElementById('dm-threads').innerHTML = others.length ? others.map(u => {
+        const room = dmKey(currentUid, u.id);
+        const lastMsg = allDms.find(m => m.room === room);
+        const preview = lastMsg
+          ? (lastMsg.from_uid === currentUid ? `あなた: ${lastMsg.text}` : lastMsg.text)
+          : 'タップしてトーク・通話';
+        const timeStr = lastMsg ? fmtTime(lastMsg.created_at) : '';
+        return `<div class="dm-item" onclick="openDM('${u.id}')">
+          <div class="avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <div class="uname">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div>
+              <span class="dm-time">${timeStr}</span>
+            </div>
+            <div class="dm-preview">${esc(preview)}</div>
+          </div>
+          <button class="btn-call" onclick="event.stopPropagation();startCall('${u.id}')">📞</button>
+        </div>`;
+      }).join('') : `<div class="empty-state"><div class="emoji">💬</div><h3>まだ他のユーザーがいません</h3><p>友達が登録すると、ここでリアルタイムDM・通話ができます！</p></div>`;
+    }
+
+    function renderDiscover() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const others = users.filter(u => u.id !== currentUid && (!q || u.name.toLowerCase().includes(q)));
+      const fl = myFollowIds();
+      document.getElementById('user-list').innerHTML = others.length ? others.map(u => {
+        const isF = fl.includes(u.id);
+        return `<div class="user-card">
+          <div class="user-row" onclick="openProfile('${u.id}')" style="flex:1;min-width:0;">
             <div class="avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
-            <div style="flex:1;min-width:0;">
-              <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${esc(u.name)}</strong><span class="dm-time">${lastDm ? fmtTime(lastDm.created_at) : ''}</span></div>
-              <div class="dm-preview">${lastDm ? esc(lastDm.text) : 'メッセージを送信…'}</div>
+            <div><div class="uname">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div><div class="sub">${esc(u.bio)}</div></div>
+          </div>
+          <button class="${isF ? 'btn-sub' : 'btn-pri'}" onclick="toggleFollow('${u.id}')">${isF ? 'フォロー中' : 'フォロー'}</button>
+        </div>`;
+      }).join('') : `<div class="sub" style="padding:8px 0;">該当するユーザーはいません</div>`;
+
+      const pList = posts.filter(p => !isBlockedWith(p.uid) && (!q || (p.text || '').toLowerCase().includes(q) || (p.tag || '').toLowerCase().includes(q)));
+      document.getElementById('discover-grid').innerHTML = pList.map(p => {
+        const imgs = parsePostImages(p.img);
+        return `<div class="grid-cell" onclick="switchTab('home')">
+          ${imgs.length ? `<img src="${imgs[0]}" />` : esc(p.text)}
+          ${imgs.length > 1 ? `<span class="multi-badge">❏ ${imgs.length}</span>` : ''}
+        </div>`;
+      }).join('');
+
+      renderSwipe();
+    }
+
+    function setProfTab(t) { profTab = t; renderProfile(); }
+    function renderProfile() {
+      const u = getUser(viewingUid); if (!u) return;
+      const isMe = u.id === currentUid, isF = myFollowIds().includes(u.id);
+      const myPosts = posts.filter(p => p.uid === u.id);
+      const savedIds = mySaveIds();
+      const savedPosts = posts.filter(p => savedIds.includes(p.id));
+      const fCount = follows.filter(f => f.follower_id === u.id).length;
+      const followerCount = follows.filter(f => f.target_id === u.id).length;
+
+      document.getElementById('profile-card').innerHTML = `
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
+          <div class="avatar lg" style="background:${u.color}">${renderIconInner(u.icon)}</div>
+          <div style="flex:1;">
+            <div style="font-size:19px;font-weight:900;display:flex;align-items:center;gap:6px;">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div>
+            <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
+              <span style="font-size:12px;padding:4px 6px;"><strong>${myPosts.length}</strong> 投稿</span>
+              <button class="stat-btn" onclick="openFollowList('followers', '${u.id}')"><strong>${followerCount}</strong> フォロワー</button>
+              <button class="stat-btn" onclick="openFollowList('following', '${u.id}')"><strong>${fCount}</strong> フォロー中</button>
             </div>
           </div>
-        `;
-      }).join('');
+        </div>
+        <div style="font-size:13px;color:var(--sub);margin-bottom:12px;">${esc(u.bio)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${isMe ? `<button class="btn-sub" onclick="openEditProfile()">編集・デザイン</button><button class="btn-sub" onclick="openBlockList()">🚫 ブロック中</button><button class="btn-danger" onclick="logout()">ログアウト</button><button class="btn-del" onclick="deleteAccount()">アカウント削除</button>`
+         : `${isBlockedByMe(u.id)
+              ? `<button class="btn-danger" onclick="toggleBlock('${u.id}')">ブロック解除</button>`
+              : `<button class="${isF ? 'btn-sub' : 'btn-pri'}" onclick="toggleFollow('${u.id}')">${isF ? 'フォロー中' : 'フォローする'}</button>
+                 ${isMutualFollow(u.id) ? `<button class="btn-pri" onclick="openDM('${u.id}')">💬 DM</button><button class="btn-call" onclick="startCall('${u.id}')">📞 通話</button>` : ''}
+                 <button class="btn-danger" onclick="toggleBlock('${u.id}')">🚫 ブロック</button>`}`}
+        </div>`;
+
+      document.getElementById('prof-tabs').innerHTML = `
+        <button class="prof-tab ${profTab === 'posts' ? 'active' : ''}" onclick="setProfTab('posts')">📷 投稿</button>
+        ${isMe ? `<button class="prof-tab ${profTab === 'saved' ? 'active' : ''}" onclick="setProfTab('saved')">🔖 保存済み</button>` : ''}`;
+
+      const list = profTab === 'saved' ? savedPosts : myPosts;
+      const showBlockedMsg = !isMe && isBlockedWith(u.id);
+      document.getElementById('profile-grid').innerHTML = showBlockedMsg
+        ? `<div class="sub" style="grid-column:1/-1;text-align:center;padding:24px;">ブロック中のため投稿は表示されません</div>`
+        : list.length
+        ? list.map(p => {
+          const imgs = parsePostImages(p.img);
+          return `<div class="grid-cell" onclick="switchTab('home')">
+            ${imgs.length ? `<img src="${imgs[0]}" />` : esc(p.text)}
+            ${imgs.length > 1 ? `<span class="multi-badge">❏ ${imgs.length}</span>` : ''}
+          </div>`;
+        }).join('')
+        : `<div class="sub" style="grid-column:1/-1;text-align:center;padding:24px;">まだありません</div>`;
     }
 
-    async function openChat(uid) {
-      activeChatUid = uid;
-      const u = getUser(uid);
-      document.getElementById('chat-partner-name').textContent = u ? u.name : 'ユーザー';
-      document.getElementById('dm-list-view').style.display = 'none';
-      document.getElementById('dm-chat-view').style.display = 'block';
-      renderChatMessages();
+    function moveCar(postId, delta, total) {
+      const cur = carIndex[postId] || 0;
+      const next = (cur + delta + total) % total;
+      carIndex[postId] = next;
+      const track = document.getElementById(`car-${postId}`);
+      if (track) track.style.transform = `translateX(-${next * 100}%)`;
+      const dots = document.querySelectorAll(`#dots-${postId} .car-dot`);
+      dots.forEach((d, i) => d.classList.toggle('active', i === next));
     }
 
-    function closeChat() {
-      activeChatUid = null;
-      document.getElementById('dm-chat-view').style.display = 'none';
-      document.getElementById('dm-list-view').style.display = 'block';
-      renderDMThreads();
+    function doubleTapLike(id) {
+      const pop = document.getElementById(`hp-${id}`);
+      if (pop) { pop.classList.add('show'); setTimeout(() => pop.classList.remove('show'), 550); }
+      const p = posts.find(x => x.id === id);
+      if (p && !(p.liked_by || []).includes(currentUid)) toggleLike(id);
     }
-
-    function renderChatMessages() {
-      const box = document.getElementById('chat-box');
-      if (!box || !activeChatUid) return;
-      const msgs = allDms.filter(d => (d.sender_id === currentUid && d.receiver_id === activeChatUid) || (d.sender_id === activeChatUid && d.receiver_id === currentUid)).reverse();
-      box.innerHTML = msgs.map(m => `
-        <div class="bubble ${m.sender_id === currentUid ? 'me' : 'other'}">${esc(m.text)}</div>
-      `).join('');
-      box.scrollTop = box.scrollHeight;
-    }
-
-    async function sendDM() {
-      const inp = document.getElementById('dm-input');
-      const text = inp.value.trim();
-      if (!text || !activeChatUid) return;
-      const check = canContact(activeChatUid);
-      if (!check.ok) { alert(check.msg); return; }
-      if (isUnsafeText(text)) { alert('🛡️ 個人情報や不適切な言葉が含まれています'); return; }
-
-      await sb.from('dms').insert({ sender_id: currentUid, receiver_id: activeChatUid, text });
-      inp.value = '';
+    async function toggleSave(id) {
+      const isS = mySaveIds().includes(id);
+      if (isS) await sb.from('saves').delete().eq('uid', currentUid).eq('post_id', id);
+      else await sb.from('saves').insert({ uid: currentUid, post_id: id });
       await loadAll();
-      renderChatMessages();
+    }
+    async function addComment(e, id) {
+      e.preventDefault();
+      const inp = e.target.querySelector('input');
+      const txt = inp.value.trim(); if (!txt) return;
+      if (isUnsafeText(txt)) { alert('🛡️ 安全フィルターでコメントをブロックしました'); return; }
+      const p = posts.find(x => x.id === id); if (!p) return;
+      const cmts = [...(p.comments || []), { uid: currentUid, text: txt }];
+      await sb.from('posts').update({ comments: cmts }).eq('id', id);
+      await pushNotif(p.uid, `${getMe().name}さんがコメントしました：「${txt.slice(0,12)}」`);
+      inp.value = ''; await loadAll();
+    }
+    async function deleteComment(postId, idx) {
+      if (!confirm('このコメントを削除しますか？')) return;
+      const p = posts.find(x => x.id === postId); if (!p) return;
+      const cmts = [...(p.comments || [])];
+      if (!cmts[idx]) return;
+      if (cmts[idx].uid !== currentUid && p.uid !== currentUid) return;
+      cmts.splice(idx, 1);
+      await sb.from('posts').update({ comments: cmts }).eq('id', postId);
+      await loadAll();
     }
 
-    let pc = null, localStream = null, callChannel = null, isMuted = false;
+    function openEditPost(id) {
+      const p = posts.find(x => x.id === id); if (!p) return;
+      editingPostId = id;
+      document.getElementById('ep-tag').value = p.tag || '#日常';
+      document.getElementById('ep-text').value = p.text || '';
+      openModal('edit-post-modal');
+    }
+    async function saveEditPost() {
+      if (!editingPostId) return;
+      const tag = document.getElementById('ep-tag').value;
+      const text = document.getElementById('ep-text').value.trim();
+      if (isUnsafeText(text)) { alert('🛡️ 安全フィルターでブロックされました'); return; }
+      await sb.from('posts').update({ tag, text }).eq('id', editingPostId);
+      editingPostId = null;
+      closeModals(); await loadAll();
+    }
+
+    function postHtml(p) {
+      const u = getUser(p.uid); if (!u) return '';
+      const liked = (p.liked_by || []).includes(currentUid);
+      const saved = mySaveIds().includes(p.id);
+      const isMine = p.uid === currentUid;
+      const cmts = p.comments || [];
+      const imgs = parsePostImages(p.img);
+      const curIdx = carIndex[p.id] || 0;
+
+      const mediaHtml = imgs.length ? `
+        <div class="post-media" ondblclick="doubleTapLike(${p.id})">
+          <div class="carousel-track" id="car-${p.id}" style="transform:translateX(-${curIdx * 100}%)">
+            ${imgs.map(src => `<img src="${src}" />`).join('')}
+          </div>
+          ${imgs.length > 1 ? `
+            <button type="button" class="car-btn prev" onclick="event.stopPropagation();moveCar(${p.id}, -1, ${imgs.length})">‹</button>
+            <button type="button" class="car-btn next" onclick="event.stopPropagation();moveCar(${p.id}, 1, ${imgs.length})">›</button>
+            <div class="car-dots" id="dots-${p.id}">
+              ${imgs.map((_, i) => `<span class="car-dot ${i === curIdx ? 'active' : ''}"></span>`).join('')}
+            </div>
+          ` : ''}
+          <div class="heart-pop" id="hp-${p.id}">❤️</div>
+        </div>` : '';
+
+      return `<article class="card">
+        <div class="post-head">
+          <div class="user-row" onclick="openProfile('${u.id}')">
+            <div class="avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
+            <div><div class="uname">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div><div class="sub">${fmtTime(p.created_at)}</div></div>
+          </div>
+          <div class="ptag">${esc(p.tag)}</div>
+        </div>
+        ${mediaHtml}
+        <div class="post-body">
+          <div class="action-row">
+            <div class="action-left">
+              <button class="ico-act ${liked ? 'liked' : ''}" onclick="toggleLike(${p.id})">${liked ? '❤️' : '🤍'} <span>${p.likes}</span></button>
+              ${!isMine ? `<button class="ico-act" onclick="openDM('${u.id}')">💬</button>` : ''}
+              ${isMine ? `<button class="ico-act" onclick="openEditPost(${p.id})" title="編集">✏️</button><button class="ico-act" onclick="deletePost(${p.id})" title="削除">🗑️</button>` : `<button class="ico-act" onclick="reportPost(${p.id})" title="通報">🚩</button>`}
+            </div>
+            <button class="ico-act" onclick="toggleSave(${p.id})" title="保存">${saved ? '🔖' : '📑'}</button>
+          </div>
+          ${p.text ? `<div class="post-text"><strong>${esc(u.name)}</strong> ${esc(p.text)}</div>` : ''}
+          ${cmts.length ? `<div class="comment-list">${cmts.map((c, idx) => {
+            const cu = getUser(c.uid);
+            const canDel = (c.uid === currentUid || isMine);
+            return `<div class="c-row">
+              <span><strong>${cu ? esc(cu.name) : 'ユーザー'}</strong> ${esc(c.text)}</span>
+              ${canDel ? `<button class="c-del-btn" onclick="deleteComment(${p.id}, ${idx})" title="コメントを削除">🗑️</button>` : ''}
+            </div>`;
+          }).join('')}</div>` : ''}
+          <form class="c-form" onsubmit="addComment(event, ${p.id})">
+            <input type="text" placeholder="コメントを追加…" />
+            <button type="submit">投稿</button>
+          </form>
+        </div>
+      </article>`;
+    }
+
+    function renderFeed() {
+      const list = (currentTag === 'すべて' ? posts : posts.filter(p => p.tag === currentTag))
+        .filter(p => !isBlockedWith(p.uid));
+      document.getElementById('feed').innerHTML = list.length ? list.map(postHtml).join('')
+        : `<div class="empty-state"><div class="emoji">✨</div><h3>最初の1コマを投稿しよう！</h3><p>まだ投稿がありません。<br>下の「＋」ボタンから今日の1枚をシェアしてね。</p></div>`;
+    }
+    async function toggleLike(id) {
+      const p = posts.find(x => x.id === id); if (!p) return;
+      const lb = [...(p.liked_by || [])];
+      const i = lb.indexOf(currentUid);
+      let likes = p.likes || 0;
+      if (i >= 0) { lb.splice(i, 1); likes = Math.max(0, likes - 1); }
+      else { lb.push(currentUid); likes++; await pushNotif(p.uid, `${getMe().name}さんがいいね！しました`); }
+      await sb.from('posts').update({ likes, liked_by: lb }).eq('id', id);
+      await loadAll();
+    }
+    async function deletePost(id) {
+      if (!confirm('この投稿を削除しますか？')) return;
+      await sb.from('posts').delete().eq('id', id); await loadAll();
+    }
+    async function reportPost(id) {
+      if (confirm('この投稿を通報してタイムラインから削除しますか？')) {
+        await sb.from('posts').delete().eq('id', id); await loadAll();
+      }
+    }
+    document.querySelectorAll('.tag-btn').forEach(b => b.addEventListener('click', () => {
+      currentTag = b.dataset.tag;
+      document.querySelectorAll('.tag-btn').forEach(x => x.classList.toggle('active', x === b));
+      renderFeed();
+    }));
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+
+    function openEditProfile() {
+      const me = getMe(); if (!me) return;
+      document.getElementById('ed-age').value = me.age;
+      document.getElementById('ed-bio').value = me.bio;
+      edIcon = me.icon; renderEdIcons(); renderThemePicker(); openModal('edit-modal');
+    }
+    function renderEdIcons() {
+      document.getElementById('ed-icon-preview').innerHTML = renderIconInner(edIcon);
+      document.getElementById('ed-icons').innerHTML = ICONS.map(ic =>
+        `<button type="button" class="ic-opt ${ic === edIcon ? 'active' : ''}" onclick="edIcon='${ic}';renderEdIcons();">${ic}</button>`
+      ).join('');
+    }
+    async function saveProfile() {
+      const me = getMe(); if (!me) return;
+      const age = parseInt(document.getElementById('ed-age').value, 10);
+      const bio = document.getElementById('ed-bio').value.trim();
+      if (isUnsafeText(bio)) { alert('🛡️ 危険な言葉や個人情報が含まれています。'); return; }
+      await sb.from('users').update({
+        age: (!isNaN(age) && age >= 10 && age <= 99) ? age : me.age,
+        bio, icon: edIcon
+      }).eq('id', currentUid);
+      closeModals(); await loadAll(); renderProfile(); renderStories();
+    }
+
+    async function submitPost() {
+      const text = document.getElementById('post-text').value.trim();
+      const tag = document.getElementById('post-tag').value;
+      const files = Array.from(document.getElementById('post-file').files || []).slice(0, 4);
+      if (!text && !files.length) { alert('写真かひとことを入れてね'); return; }
+      if (isUnsafeText(text)) { alert('🛡️ 危険な内容や個人情報が含まれているため、投稿はブロックされました。'); return; }
+      let imgValue = '';
+      if (files.length === 1) {
+        imgValue = await compressPromise(files[0], 720);
+      } else if (files.length > 1) {
+        const arr = await Promise.all(files.map(f => compressPromise(f, 640)));
+        imgValue = JSON.stringify(arr);
+      }
+      await sb.from('posts').insert({ uid: currentUid, tag, text, img: imgValue, likes: 0, liked_by: [], comments: [] });
+      document.getElementById('post-text').value = ''; document.getElementById('post-file').value = '';
+      closeModals(); await loadAll(); switchTab('home');
+    }
+
+    // ===== 音声通話（WebRTC + Supabase Realtime） =====
+    let callChannel = null, pc = null, localStream = null, callTargetUid = null, isMuted = false, pendingOffer = null;
     const rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 
-    async function startCall(targetUid) {
-      const check = canContact(targetUid);
-      if (!check.ok) { alert(check.msg); return; }
-      activeChatUid = targetUid;
-      const u = getUser(targetUid);
-      document.getElementById('call-partner').textContent = u ? u.name : 'ユーザー';
-      document.getElementById('call-status').textContent = '発信中…';
-      document.getElementById('call-overlay').style.display = 'flex';
-      startRing();
+    function setupCallChannel() {
+      if (callChannel || !currentUid) return;
+      callChannel = sb.channel('looop_calls', { config: { broadcast: { self: false } } });
+      callChannel.on('broadcast', { event: 'signal' }, async ({ payload }) => {
+        if (!payload || payload.to !== currentUid) return;
+        const fromUser = getUser(payload.from);
+        if (payload.type === 'offer') {
+          if (!isMutualFollow(payload.from) || isBlockedWith(payload.from)) return;
+          if (pc) { callChannel.send({ type: 'broadcast', event: 'signal', payload: { to: payload.from, from: currentUid, type: 'busy' } }); return; }
+          callTargetUid = payload.from;
+          pendingOffer = payload.sdp;
+          const callerName = fromUser ? fromUser.name : '相手';
+          showCallOverlay(callerName, '着信中…', true);
+          startRing();
+          showSysNotif('📞 Looop 着信', `${callerName}さんから音声通話の着信があります！`);
+        } else if (payload.type === 'answer' && pc) {
+          stopRing();
+          await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+          document.getElementById('call-status').textContent = '通話中';
+        } else if (payload.type === 'candidate' && pc && payload.candidate) {
+          try { await pc.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch (e) {}
+        } else if (payload.type === 'hangup') {
+          endCallUI();
+        } else if (payload.type === 'busy') {
+          alert('相手はただいま別の通話中です');
+          endCallUI();
+        }
+      }).subscribe();
+    }
 
-      try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-      } catch (e) {
-        alert('マイクの使用許可が必要です');
-        hangupCall();
-        return;
+    function showCallOverlay(name, status, isIncoming) {
+      document.getElementById('call-partner').textContent = name;
+      document.getElementById('call-status').textContent = status;
+      const act = document.getElementById('call-actions');
+      if (isIncoming) {
+        act.innerHTML = `<button class="call-btn ans" onclick="acceptCall()">📞</button><button class="call-btn end" onclick="hangupCall()">📵</button>`;
+      } else {
+        act.innerHTML = `<button class="call-btn mute" id="mute-btn" onclick="toggleMute()">${isMuted ? '🔇' : '🎤'}</button><button class="call-btn end" onclick="hangupCall()">📵</button>`;
       }
+      document.getElementById('call-overlay').style.display = 'flex';
+    }
 
+    async function createPC(targetUid) {
+      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
       pc = new RTCPeerConnection(rtcConfig);
       localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
       pc.ontrack = e => { document.getElementById('remote-audio').srcObject = e.streams[0]; };
+      pc.onicecandidate = e => {
+        if (e.candidate && callChannel) {
+          callChannel.send({ type: 'broadcast', event: 'signal', payload: { to: targetUid, from: currentUid, type: 'candidate', candidate: e.candidate } });
+        }
+      };
+    }
 
-      callChannel = sb.channel(`looop_call_${[currentUid, targetUid].sort().join('_')}`, { config: { broadcast: { self: false } } });
-      callChannel.on('broadcast', { event: 'signal' }, async ({ payload }) => {
-        if (!payload) return;
-        if (payload.type === 'offer') {
-          await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
-          const answer = await pc.createAnswer();
-          await pc.setLocalDescription(answer);
-          callChannel.send({ type: 'broadcast', event: 'signal', payload: { type: 'answer', sdp: answer } });
-        } else if (payload.type === 'answer') {
-          await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
-          stopRing();
-          document.getElementById('call-status').textContent = '通話中';
-        } else if (payload.type === 'candidate' && payload.candidate) {
-          try { await pc.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch (e) {}
-        } else if (payload.type === 'hangup') {
-          hangupCall();
-        }
-      }).subscribe(async status => {
-        if (status === 'SUBSCRIBED') {
-          pc.onicecandidate = e => {
-            if (e.candidate) callChannel.send({ type: 'broadcast', event: 'signal', payload: { type: 'candidate', candidate: e.candidate } });
-          };
-          const offer = await pc.createOffer();
-          await pc.setLocalDescription(offer);
-          callChannel.send({ type: 'broadcast', event: 'signal', payload: { type: 'offer', sdp: offer } });
-        }
-      });
+    async function startCall(targetUid) {
+      if (!targetUid) return;
+      const check = canContact(targetUid);
+      if (!check.ok) { alert(check.msg); return; }
+      const u = getUser(targetUid);
+      callTargetUid = targetUid;
+      try {
+        await createPC(targetUid);
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        callChannel.send({ type: 'broadcast', event: 'signal', payload: { to: targetUid, from: currentUid, type: 'offer', sdp: offer } });
+        showCallOverlay(u ? u.name : '相手', '発信中…', false);
+      } catch (err) {
+        alert('マイクを使用できませんでした。ブラウザの設定でマイクを許可してください。');
+        endCallUI();
+      }
+    }
+
+    async function acceptCall() {
+      stopRing();
+      if (!callTargetUid || !pendingOffer) return;
+      const u = getUser(callTargetUid);
+      try {
+        await createPC(callTargetUid);
+        await pc.setRemoteDescription(new RTCSessionDescription(pendingOffer));
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        callChannel.send({ type: 'broadcast', event: 'signal', payload: { to: callTargetUid, from: currentUid, type: 'answer', sdp: answer } });
+        pendingOffer = null;
+        showCallOverlay(u ? u.name : '相手', '通話中', false);
+      } catch (err) {
+        alert('マイクを使用できませんでした。');
+        hangupCall();
+      }
     }
 
     function toggleMute() {
@@ -1662,220 +1916,236 @@
       isMuted = !isMuted;
       localStream.getAudioTracks().forEach(t => t.enabled = !isMuted);
       const btn = document.getElementById('mute-btn');
-      btn.classList.toggle('active', isMuted);
-      btn.textContent = isMuted ? ' M' : '🎤';
+      if (btn) btn.textContent = isMuted ? '🔇' : '🎤';
     }
 
     function hangupCall() {
-      stopRing();
-      if (callChannel) {
-        callChannel.send({ type: 'broadcast', event: 'signal', payload: { type: 'hangup' } });
-        sb.removeChannel(callChannel);
-        callChannel = null;
+      if (callTargetUid && callChannel) {
+        callChannel.send({ type: 'broadcast', event: 'signal', payload: { to: callTargetUid, from: currentUid, type: 'hangup' } });
       }
+      endCallUI();
+    }
+
+    function endCallUI() {
+      stopRing();
       if (pc) { pc.close(); pc = null; }
       if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+      callTargetUid = null; pendingOffer = null; isMuted = false;
       document.getElementById('call-overlay').style.display = 'none';
-      isMuted = false;
-      document.getElementById('mute-btn').classList.remove('active');
+      const aud = document.getElementById('remote-audio');
+      if (aud) aud.srcObject = null;
+    }
+    // ===== スワイプ機能 =====
+    let swipeSkipped = JSON.parse(localStorage.getItem('looop_swipe_skip') || '[]');
+    let swipeQueue = [];
+
+    function renderSwipe() {
+      const stack = document.getElementById('swipe-stack');
+      const actions = document.getElementById('swipe-actions');
+      if (!stack) return;
+
+      const fl = myFollowIds();
+      swipeQueue = users.filter(u => u.id !== currentUid && !fl.includes(u.id) && !swipeSkipped.includes(u.id));
+
+      if (!swipeQueue.length) {
+        stack.innerHTML = `<div class="empty-state" style="height:100%;display:flex;flex-direction:column;justify-content:center;"><div class="emoji">✨</div>みんなチェックしたよ！<br><button class="btn-sub" style="margin-top:12px;" onclick="resetSwipe()">スキップをリセット</button></div>`;
+        if (actions) actions.style.display = 'none';
+        return;
+      }
+      if (actions) actions.style.display = 'flex';
+
+      const topCards = swipeQueue.slice(0, 2).reverse();
+      stack.innerHTML = topCards.map((u, idx) => {
+        const isTop = idx === topCards.length - 1;
+        const scale = isTop ? 1 : 0.96;
+        const ty = isTop ? 0 : 10;
+        return `
+          <div class="swipe-card" data-uid="${u.id}" style="transform:scale(${scale}) translateY(${ty}px); z-index:${idx + 1};">
+            <div class="swipe-badge like">LIKE ♥</div>
+            <div class="swipe-badge skip">SKIP ✕</div>
+            <div class="swipe-avatar" style="background:${u.color};">${renderIconInner(u.icon)}</div>
+            <div class="swipe-name">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div>
+            <div class="swipe-bio">${esc(u.bio || 'よろしくお願いします！')}</div>
+          </div>
+        `;
+      }).join('');
+
+      const topCard = stack.querySelector('.swipe-card:last-child');
+      if (topCard) attachSwipeEvents(topCard, swipeQueue[0].id);
     }
 
-    function renderProfile() {
-      const u = getUser(viewingUid);
-      const card = document.getElementById('profile-card');
-      const tabs = document.getElementById('prof-tabs');
-      const grid = document.getElementById('profile-grid');
-      if (!card || !u) return;
+    function attachSwipeEvents(card, uid) {
+      let startX = 0, currentX = 0, dragging = false;
+      const likeBadge = card.querySelector('.swipe-badge.like');
+      const skipBadge = card.querySelector('.swipe-badge.skip');
 
-      const isMe = (viewingUid === currentUid);
-      const isF = follows.some(f => f.follower_id === currentUid && f.target_id === viewingUid);
-      const followersCount = follows.filter(f => f.target_id === viewingUid).length;
-      const followingCount = follows.filter(f => f.follower_id === viewingUid).length;
-      const isB = isBlockedByMe(viewingUid);
+      const onStart = (x) => {
+        startX = x;
+        dragging = true;
+        card.style.transition = 'none';
+      };
+      const onMove = (x) => {
+        if (!dragging) return;
+        currentX = x - startX;
+        card.style.transform = `translateX(${currentX}px) rotate(${currentX * 0.05}deg)`;
+        if (likeBadge) likeBadge.style.opacity = currentX > 20 ? Math.min(currentX / 80, 1) : 0;
+        if (skipBadge) skipBadge.style.opacity = currentX < -20 ? Math.min(-currentX / 80, 1) : 0;
+      };
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        card.style.transition = 'transform 0.25s ease, opacity 0.25s ease';
+        if (currentX > 90) {
+          swipeCardOut(card, 'like', uid);
+        } else if (currentX < -90) {
+          swipeCardOut(card, 'skip', uid);
+        } else {
+          card.style.transform = 'translateX(0) rotate(0)';
+          if (likeBadge) likeBadge.style.opacity = 0;
+          if (skipBadge) skipBadge.style.opacity = 0;
+        }
+        currentX = 0;
+      };
 
-      card.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-          <div style="display:flex;align-items:center;gap:12px;">
-            <div class="avatar lg" style="background:${u.color}">${renderIconInner(u.icon)}</div>
-            <div>
-              <h2 style="font-size:18px;display:flex;align-items:center;gap:6px;">${esc(u.name)} <span class="age-badge">${u.age}歳</span></h2>
-              <div class="sub" style="margin-top:2px;">${esc(u.bio || '')}</div>
-            </div>
-          </div>
-          <div>
-            ${isMe ? `<button class="btn-sub" onclick="openEditProfile()">編集</button>` : `
-              <div style="display:flex;gap:6px;">
-                <button class="${isF ? 'btn-sub' : 'btn-pri'}" style="font-size:11px;padding:6px 12px;" onclick="followUser('${u.id}')">${isF ? 'フォロー中' : 'フォロー'}</button>
-                <button class="btn-danger" style="font-size:11px;padding:6px 10px;" onclick="toggleBlock('${u.id}')">${isB ? '解除' : 'ブロック'}</button>
-              </div>
-            `}
-          </div>
-        </div>
-        <div style="display:flex;gap:16px;margin-top:12px;font-size:13px;">
-          <span style="cursor:pointer;" onclick="openFollowModal('followers', '${u.id}')">フォロワー <strong>${followersCount}</strong></span>
-          <span style="cursor:pointer;" onclick="openFollowModal('following', '${u.id}')">フォロー中 <strong>${followingCount}</strong></span>
-        </div>
-      `;
+      card.addEventListener('touchstart', e => onStart(e.touches[0].clientX), { passive: true });
+      card.addEventListener('touchmove', e => onMove(e.touches[0].clientX), { passive: true });
+      card.addEventListener('touchend', onEnd);
+      card.addEventListener('mousedown', e => onStart(e.clientX));
+      window.addEventListener('mousemove', e => onMove(e.clientX));
+      window.addEventListener('mouseup', onEnd);
+    }
 
-      tabs.innerHTML = `
-        <button class="prof-tab ${profTab === 'posts' ? 'active' : ''}" onclick="profTab='posts';renderProfile();">投稿</button>
-        <button class="prof-tab ${profTab === 'likes' ? 'active' : ''}" onclick="profTab='likes';renderProfile();">いいね</button>
-      `;
+    async function swipeCardOut(card, type, uid) {
+      const dir = type === 'like' ? 1 : -1;
+      card.style.transform = `translateX(${dir * 420}px) rotate(${dir * 20}deg)`;
+      card.style.opacity = '0';
 
-      let targetPosts = [];
-      if (profTab === 'posts') {
-        targetPosts = posts.filter(p => p.uid === viewingUid);
+      if (type === 'like') {
+        await toggleFollow(uid);
       } else {
-        const likedIds = saves.filter(s => s.uid === viewingUid).map(s => s.post_id);
-        targetPosts = posts.filter(p => likedIds.includes(p.id));
+        swipeSkipped.push(uid);
+        localStorage.setItem('looop_swipe_skip', JSON.stringify(swipeSkipped));
       }
-
-      grid.innerHTML = targetPosts.map(p => {
-        const imgs = parsePostImages(p.image_url);
-        const thumb = imgs[0] || '';
-        return `<div class="grid-cell" onclick="openPostModal(${p.id})">
-          ${thumb ? `<img src="${thumb}" alt="thumb" />` : `<div style="font-size:12px;padding:4px;">${esc(p.text || p.tag)}</div>`}
-          ${imgs.length > 1 ? `<div class="multi-badge">📁${imgs.length}</div>` : ''}
-        </div>`;
-      }).join('') || '<div class="sub" style="grid-column:span 3;text-align:center;padding:24px;">投稿がありません</div>';
+      setTimeout(renderSwipe, 220);
     }
 
-    function openEditProfile() {
-      const me = getMe(); if (!me) return;
-      edIcon = me.icon || ICONS[0];
-      document.getElementById('ed-age').value = me.age;
-      document.getElementById('ed-bio').value = me.bio || '';
-      renderEdIcons();
-      openModal('edit-modal');
+    function swipeAction(type) {
+      const topCard = document.querySelector('#swipe-stack .swipe-card:last-child');
+      if (!topCard || !swipeQueue.length) return;
+      swipeCardOut(topCard, type, swipeQueue[0].id);
     }
 
-    function renderEdIcons() {
-      document.getElementById('ed-icon-preview').innerHTML = renderIconInner(edIcon);
-      document.getElementById('ed-icons').innerHTML = ICONS.map(ic => `<button type="button" class="ic-opt ${ic === edIcon ? 'active' : ''}" onclick="edIcon='${ic}';renderEdIcons();">${ic}</button>`).join('');
+    function resetSwipe() {
+      swipeSkipped = [];
+      localStorage.removeItem('looop_swipe_skip');
+      renderSwipe();
     }
 
-    async function saveProfile() {
-      const age = parseInt(document.getElementById('ed-age').value, 10);
-      const bio = document.getElementById('ed-bio').value.trim();
-      if (isNaN(age) || age < 10 || age > 99) { alert('年齢を正しく入力してね'); return; }
-      if (isUnsafeText(bio)) { alert('🛡️ 不適切な表現が含まれています'); return; }
-
-      await sb.from('users').update({ age, bio, icon: edIcon }).eq('id', currentUid);
-      closeModals();
-      await loadAll();
+    // ===== プチゲーム =====
+    // 1. 反射神経テスト
+    let reactState = 'idle', reactTimer = null, reactStartTime = 0;
+    function handleReactClick() {
+      const box = document.getElementById('react-box');
+      const res = document.getElementById('react-result');
+      if (reactState === 'idle' || reactState === 'done') {
+        reactState = 'wait';
+        box.className = 'react-box wait';
+        box.textContent = '緑になるまで待って…';
+        res.textContent = '';
+        const delay = 1500 + Math.random() * 2500;
+        reactTimer = setTimeout(() => {
+          reactState = 'go';
+          reactStartTime = performance.now();
+          box.className = 'react-box go';
+          box.textContent = '今だ！タップ！';
+        }, delay);
+      } else if (reactState === 'wait') {
+        clearTimeout(reactTimer);
+        reactState = 'done';
+        box.className = 'react-box';
+        box.textContent = 'フライング！もう1回タップ';
+        res.textContent = '早すぎたよ！';
+      } else if (reactState === 'go') {
+        const ms = Math.round(performance.now() - reactStartTime);
+        reactState = 'done';
+        box.className = 'react-box';
+        box.textContent = `${ms} ms！（タップでリトライ）`;
+        const best = parseInt(localStorage.getItem('looop_react_best') || '99999', 10);
+        if (ms < best) {
+          localStorage.setItem('looop_react_best', String(ms));
+          res.textContent = `🎉 自己ベスト更新！ ${ms} ms`;
+        } else {
+          res.textContent = `記録: ${ms} ms（ベスト: ${best} ms）`;
+        }
+      }
     }
 
-    async function toggleBlock(targetUid) {
-      const exists = blocks.some(b => b.blocker_id === currentUid && b.blocked_id === targetUid);
-      if (exists) {
-        await sb.from('blocks').delete().eq('blocker_id', currentUid).eq('blocked_id', targetUid);
+    // 2. 10秒早押し連打チャレンジ
+    let tapRunning = false, tapCount = 0, tapInterval = null, tapEndTime = 0;
+    function handleTapClick() {
+      const btn = document.getElementById('tap-btn');
+      const countEl = document.getElementById('tap-count');
+      const timeEl = document.getElementById('tap-time');
+      const bestEl = document.getElementById('tap-best');
+
+      if (!tapRunning) {
+        tapRunning = true;
+        tapCount = 1;
+        tapEndTime = Date.now() + 10000;
+        countEl.textContent = '1';
+        btn.textContent = '連打しろー！';
+        clearInterval(tapInterval);
+        tapInterval = setInterval(() => {
+          const left = Math.max(0, (tapEndTime - Date.now()) / 1000);
+          timeEl.textContent = left.toFixed(1);
+          if (left <= 0) {
+            clearInterval(tapInterval);
+            tapRunning = false;
+            btn.textContent = 'もう1回スタート！';
+            const best = parseInt(localStorage.getItem('looop_tap_best') || '0', 10);
+            if (tapCount > best) {
+              localStorage.setItem('looop_tap_best', String(tapCount));
+              bestEl.textContent = `🎉 自己ベスト更新！ ${tapCount} 回`;
+            } else {
+              bestEl.textContent = `記録: ${tapCount} 回（ベスト: ${best} 回）`;
+            }
+          }
+        }, 50);
       } else {
-        if (!confirm('このユーザーをブロックしますか？')) return;
-        await sb.from('blocks').insert({ blocker_id: currentUid, blocked_id: targetUid });
+        tapCount++;
+        countEl.textContent = String(tapCount);
       }
-      await loadAll();
     }
 
-    function openFollowModal(type, uid) {
-      const modal = document.getElementById('follow-modal');
-      const title = document.getElementById('follow-modal-title');
-      const list = document.getElementById('follow-modal-list');
-      title.textContent = (type === 'followers') ? 'フォロワー一覧' : 'フォロー中一覧';
-      
-      const targetIds = (type === 'followers') 
-        ? follows.filter(f => f.target_id === uid).map(f => f.follower_id)
-        : follows.filter(f => f.follower_id === uid).map(f => f.target_id);
-
-      const matched = users.filter(u => targetIds.includes(u.id));
-      list.innerHTML = matched.map(u => `
-        <div class="user-card" onclick="closeModals();openProfile('${u.id}')" style="cursor:pointer;margin-bottom:6px;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div class="avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
-            <div><strong>${esc(u.name)}</strong><div class="sub">${u.age}歳</div></div>
-          </div>
-        </div>
-      `).join('') || '<div class="sub" style="text-align:center;padding:16px;">ユーザーはいません</div>';
-      openModal('follow-modal');
-    }
-
-    async function submitStory() {
-      const text = document.getElementById('st-text').value.trim();
-      const fileInput = document.getElementById('st-file');
-      let imageUrl = '';
-      if (fileInput.files && fileInput.files[0]) {
-        imageUrl = await compressPromise(fileInput.files[0], 600);
+    // 3. ミニじゃんけん
+    function playRPS(myHand) {
+      const hands = ['✊', '✌️', '✋'];
+      const cpu = hands[Math.floor(Math.random() * 3)];
+      let result = 'あいこ！';
+      if (
+        (myHand === '✊' && cpu === '✌️') ||
+        (myHand === '✌️' && cpu === '✋') ||
+        (myHand === '✋' && cpu === '✊')
+      ) {
+        result = 'あなたの勝ち！🎉';
+      } else if (myHand !== cpu) {
+        result = 'あなたの負け…😢';
       }
-      if (!text && !imageUrl) { alert('写真か文章を入れてね'); return; }
-      if (isUnsafeText(text)) { alert('🛡️ 不適切な表現が含まれています'); return; }
-
-      await sb.from('stories').insert({ uid: currentUid, text, image_url: imageUrl });
-      closeModals();
-      document.getElementById('st-text').value = '';
-      document.getElementById('st-file').value = '';
-      await loadAll();
+      document.getElementById('rps-result').textContent = `あなた ${myHand} vs ${cpu} CPU → ${result}`;
     }
 
-    function openStory(id) {
-      const s = stories.find(x => x.id === id); if (!s) return;
-      currentStoryId = id;
-      const u = getUser(s.uid) || { name: 'ユーザー' };
-      document.getElementById('sv-user').textContent = u.name;
-      document.getElementById('sv-body').innerHTML = `
-        ${s.image_url ? `<img src="${s.image_url}" alt="story" />` : ''}
-        ${s.text ? `<div style="font-size:16px;font-weight:bold;">${esc(s.text)}</div>` : ''}
-      `;
-      document.getElementById('sv-del-btn').style.display = (s.uid === currentUid) ? 'block' : 'none';
-      document.getElementById('story-viewer').style.display = 'flex';
-    }
-
-    function closeStory() {
-      document.getElementById('story-viewer').style.display = 'none';
-      currentStoryId = null;
-    }
-
-    async function deleteCurrentStory(e) {
-      e.stopPropagation();
-      if (!currentStoryId) return;
-      await sb.from('stories').delete().eq('id', currentStoryId).eq('uid', currentUid);
-      closeStory();
-      await loadAll();
-    }
-
-    function renderNotifs() {
-      const list = document.getElementById('notif-list');
-      const dot = document.getElementById('notif-dot');
-      if (!list) return;
-      const myNotifs = notifs.filter(n => n.receiver_id === currentUid);
-      if (dot) dot.style.display = myNotifs.some(n => !n.is_read) ? 'block' : 'none';
-
-      list.innerHTML = myNotifs.map(n => `
-        <div class="card" style="padding:12px 14px;margin-bottom:8px;font-size:13px;">
-          <div>${esc(n.content)}</div>
-          <div class="sub" style="margin-top:4px;">${fmtTime(n.created_at)}</div>
-        </div>
-      `).join('') || '<div class="empty-state">通知はまだありません</div>';
-    }
-
-    function openPostModal(postId) {}
+    // ===== 定期更新・初期化 =====
+    setInterval(() => {
+      if (!currentUid) return;
+      if (activeChatUid) renderChat();
+      loadAll();
+    }, 5000);
 
     renderAuIcons();
-    if (currentUid) {
-      const lastTab = localStorage.getItem('looop_last_tab');
-      if (lastTab && lastTab !== 'home' && document.getElementById(`page-${lastTab}`)) {
-        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-        document.getElementById(`page-${lastTab}`).classList.add('active');
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === lastTab));
-      }
+    loadAll();
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
-    loadAll().then(() => {
-      if (!currentUid) return;
-      const lastTab = localStorage.getItem('looop_last_tab');
-      if (lastTab && lastTab !== 'home') switchTab(lastTab);
-    });
-
-    setInterval(() => {
-      if (currentUid) loadAll();
-    }, 5000);
   </script>
 </body>
 </html>
