@@ -1071,7 +1071,31 @@ async function toggleBlock(uid) {
         : `<div class="sub" style="text-align:center;padding:24px;">まだいません</div>`;
       openModal('follow-modal');
     }
+function openBlockList() {
+      const blockedIds = blocks.filter(b => b.blocker_id === currentUid).map(b => b.blocked_id);
+      const listUsers = blockedIds.map(id => getUser(id)).filter(Boolean);
+      document.getElementById('follow-modal-title').textContent = `ブロック中 (${listUsers.length})`;
+      document.getElementById('follow-modal-list').innerHTML = listUsers.length
+        ? listUsers.map(u => `
+          <div class="user-card">
+            <div class="user-row" style="flex:1;min-width:0;cursor:pointer;" onclick="closeModals();openProfile('${u.id}')">
+              <div class="avatar" style="background:${u.color}">${renderIconInner(u.icon)}</div>
+              <div>
+                <div class="uname">${esc(u.name)} <span class="age-badge">${u.age}歳</span></div>
+                <div class="sub">${esc(u.bio)}</div>
+              </div>
+            </div>
+            <button class="btn-danger" onclick="unblockAndRefresh('${u.id}')">解除</button>
+          </div>
+        `).join('')
+        : `<div class="sub" style="text-align:center;padding:24px;">ブロック中のユーザーはいません</div>`;
+      openModal('follow-modal');
+    }
 
+    async function unblockAndRefresh(uid) {
+      await toggleBlock(uid);
+      openBlockList();
+    }
     function renderNotifs() {
       const list = notifs.filter(n => n.to_uid === currentUid);
       document.getElementById('notif-list').innerHTML = list.length
